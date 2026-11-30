@@ -85,7 +85,7 @@ sequenceDiagram
 ```mermaid
 classDiagram
     class ClubHubPrincipal {
-        <<interface>>
+        <<abstract>>
         +getFirstName() String
         +getStudentId() Long
         +isAdmin() boolean
@@ -129,8 +129,8 @@ classDiagram
     class ClubController
     class EventController
 
-    ClubHubPrincipal <|.. StudentPrincipal
-    ClubHubPrincipal <|.. AdminPrincipal
+    ClubHubPrincipal <|-- StudentPrincipal
+    ClubHubPrincipal <|-- AdminPrincipal
     AccountUserDetailsService ..> StudentPrincipal : creates
     AccountUserDetailsService ..> AdminPrincipal : creates
     AdminPrincipal --> Administrator : wraps
@@ -146,7 +146,7 @@ classDiagram
 - **Main classes or components:**
   - `Administrator` and `AdministratorRepository` (new): the administrator account, stored apart from students (NFR-009-04).
   - `AdminAccountSetup` (new, `security`): runs at every startup, like `PasswordMigration`, and creates or updates the administrator from the settings (FR-009-01).
-  - `ClubHubPrincipal` (new, `security`): what every signed-in user has, a first name for the header, an optional student ID and whether they are the administrator. `StudentPrincipal` (changed) and `AdminPrincipal` (new) implement it.
+  - `ClubHubPrincipal` (new, `security`): what every signed-in user has, a first name for the header, an optional student ID and whether they are the administrator. `StudentPrincipal` (changed) and `AdminPrincipal` (new) extend it. It is an abstract class, not an interface, because Spring Data fills interface-typed controller parameters with an empty stand-in before Spring Security can put the signed-in user there.
   - `AccountUserDetailsService` (replaces `StudentUserDetailsService`): finds the administrator by username, otherwise a student by email.
   - `ClubPermissions` (new, `security`): the one officer-or-administrator check (NFR-009-02), replacing `ClubController.isClubOfficer` and the three copies in `EventController`.
   - `AdminController` (new): the review list, approve, reject, delete, change role and the feedback list.

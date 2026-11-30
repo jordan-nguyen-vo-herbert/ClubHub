@@ -2,6 +2,7 @@ package com.clubhub.repository;
 
 import com.clubhub.entities.AreaOfInterest;
 import com.clubhub.entities.Club;
+import com.clubhub.entities.ClubStatus;
 import java.util.Optional;
 import java.util.List;
 import org.springframework.data.jpa.repository.Query;
@@ -30,9 +31,11 @@ public interface ClubRepository extends CrudRepository<Club, Long> {
     );
     // My Club Requests: the clubs a student founded, newest first (founder.id, sorted by clubID from high to low)
     List<Club> findByFounderIdOrderByClubIDDesc(Long founderId);
+    // Club search: approved clubs only, pending and rejected ones never appear (FR-009-08)
     @Query("""
         SELECT c FROM Club c
-        WHERE (:keyword IS NULL OR :keyword = ''
+        WHERE c.status = com.clubhub.entities.ClubStatus.APPROVED
+        AND (:keyword IS NULL OR :keyword = ''
         OR LOWER(c.clubName) LIKE LOWER(CONCAT('%', :keyword, '%'))
         OR LOWER(c.description) LIKE LOWER(CONCAT('%', :keyword, '%')))
         AND (:area IS NULL OR c.areaOfInterest = :area)
@@ -43,4 +46,6 @@ public interface ClubRepository extends CrudRepository<Club, Long> {
     );
     // Registration: true if a club already has this name, ignoring capitalization (FR-002.6)
     boolean existsByClubNameIgnoreCase(String clubName);
+    // Admin review list, filtered to one status, oldest submission first (FR-009-03)
+    List<Club> findByStatusOrderBySubmittedAtAsc(ClubStatus status);
 }

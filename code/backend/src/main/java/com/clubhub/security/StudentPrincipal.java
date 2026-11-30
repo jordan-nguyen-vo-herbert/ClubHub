@@ -12,7 +12,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 // The signed-in student as Spring Security sees them, stored in the session after sign-in
 // Copies the few fields it needs instead of holding the Student entity, so the session stays small
-public class StudentPrincipal implements UserDetails, CredentialsContainer {
+public class StudentPrincipal extends ClubHubPrincipal implements UserDetails, CredentialsContainer {
     private final Long studentId;
     private final String email;
     private final String firstName;
@@ -26,16 +26,25 @@ public class StudentPrincipal implements UserDetails, CredentialsContainer {
     }
 
     // Database ID of the signed-in student, used for "My student profile" (FR-010-09)
+    @Override
     public Long getStudentId() {
         return studentId;
     }
 
     // Shown in the header with sec:authentication="principal.firstName" (FR-010-11)
+    @Override
     public String getFirstName() {
         return firstName;
     }
 
-    // Every signed-in student is a ROLE_STUDENT, FR-009 adds administrators and officers later
+    // A student is never the administrator, who signs in as an AdminPrincipal (FR-009-02)
+    @Override
+    public boolean isAdmin() {
+        return false;
+    }
+
+    // Every signed-in student is a ROLE_STUDENT. Club officers are students too: their role is per club,
+    // in Member, and ClubPermissions checks it (FR-009-12)
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_STUDENT"));

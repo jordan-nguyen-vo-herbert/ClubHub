@@ -3,23 +3,23 @@
 ## Tasks
 
 ### FR-009.1 Back End: Roles and club approval (#62, Yohann)
-- [ ] `Administrator` and `AdministratorRepository`: username (unique, lowercase) and BCrypt password hash
-- [ ] `application.yaml`: `clubhub.admin.username` (`admin`) and `clubhub.admin.password` (`${CLUBHUB_ADMIN_PASSWORD:1234}`)
-- [ ] `AdminAccountSetup`: at every startup, create the administrator if missing, or update its hash if the password setting changed
-- [ ] `ClubHubPrincipal`, `AdminPrincipal` (`ROLE_ADMIN`, first name "Administrator") and `StudentPrincipal` implementing it
-- [ ] `AccountUserDetailsService`: the administrator by username, otherwise the student by email; delete `StudentUserDetailsService`
-- [ ] `SecurityConfig`: `/admin/**` for `ADMIN`; the student-only actions in FR-009-15 for `STUDENT`
-- [ ] `ClubPermissions`: `canManage` and `requireManager` for officers and the administrator, and `studentOf` for the signed-in student
-- [ ] `ClubController`: take `ClubHubPrincipal`, use `ClubPermissions` instead of `isClubOfficer`, hide unapproved clubs from other students, only allow join requests for approved clubs, and add `isAdmin` and `roleOptions` to the club and member pages
-- [ ] `EventController`: take `ClubHubPrincipal` and use `ClubPermissions` instead of its own officer checks, so the administrator can view and record attendance
-- [ ] `Club`: `rejectionReason`, `reviewedAt`, `reject(reason)`, and `approve()` records the review time; `ClubResponse` gets `rejectionReason`
-- [ ] `Member`: `changeRole(role)`
-- [ ] `ClubRepository.searchClubs`: approved clubs only
-- [ ] Repositories for deleting a club: events by club, attendance by event, join requests by club
-- [ ] `AdminController`: the review list, approve, reject, delete, change role and the feedback list, with the messages in `design.md`
-- [ ] `ClubReviewResponse` and `FeedbackResponse`
-- [ ] Tests: `@WithMockAdmin`, a test-only stand-in for the two admin templates FR-009.2 adds, one test per FR-009.1 scenario, and approve the clubs in the existing search and navigation tests, which now only find approved clubs
-- [ ] Check by hand against the local PostgreSQL: sign in as `admin`, approve, reject, delete, change a role, and every student-only action as the administrator
+- [x] `Administrator` and `AdministratorRepository`: username (unique, lowercase) and BCrypt password hash
+- [x] `application.yaml`: `clubhub.admin.username` (`admin`) and `clubhub.admin.password` (`${CLUBHUB_ADMIN_PASSWORD:1234}`)
+- [x] `AdminAccountSetup`: at every startup, create the administrator if missing, or update its hash if the password setting changed
+- [x] `ClubHubPrincipal` (an abstract class), `AdminPrincipal` (`ROLE_ADMIN`, first name "Administrator") and `StudentPrincipal` extending it
+- [x] `AccountUserDetailsService`: the administrator by username, otherwise the student by email; delete `StudentUserDetailsService`
+- [x] `SecurityConfig`: `/admin/**` for `ADMIN`; the student-only actions in FR-009-15 for `STUDENT`
+- [x] `ClubPermissions`: `canManage` and `requireManager` for officers and the administrator, and `studentOf` for the signed-in student
+- [x] `ClubController`: take `ClubHubPrincipal`, use `ClubPermissions` instead of `isClubOfficer`, hide unapproved clubs from other students, only allow join requests for approved clubs, and add `isAdmin` and `roleOptions` to the club and member pages
+- [x] `EventController`: take `ClubHubPrincipal` and use `ClubPermissions` instead of its own officer checks, so the administrator can view and record attendance
+- [x] `Club`: `rejectionReason`, `reviewedAt`, `reject(reason)`, and `approve()` records the review time; `ClubResponse` gets `rejectionReason`
+- [x] `Member`: `changeRole(role)`
+- [x] `ClubRepository.searchClubs`: approved clubs only
+- [x] Repositories for deleting a club: events by club, attendance by event, join requests by club
+- [x] `AdminController`: the review list, approve, reject, delete, change role and the feedback list, with the messages in `design.md`
+- [x] `ClubReviewResponse` and `FeedbackResponse`
+- [x] Tests: `@WithMockAdmin`, a test-only stand-in for the two admin templates FR-009.2 adds, one test per FR-009.1 scenario, and approve the clubs in the existing search and navigation tests, which now only find approved clubs
+- [x] Check by hand against the local PostgreSQL: sign in as `admin`, approve, reject, delete, change a role, and every student-only action as the administrator
 
 ### FR-009.2 Front End: Admin review page (#63, TBD)
 - [ ] `admin/clubs.html` and `admin/feedback.html`, from the fixed names in `design.md`

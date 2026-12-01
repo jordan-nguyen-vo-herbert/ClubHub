@@ -65,6 +65,7 @@ public class ClubSearchByAreaTest {
                 "Test club for area search",
                 founder
         );
+        club.approve(); // search only finds approved clubs (FR-009-08)
 
         return clubRepository.save(club);
     }

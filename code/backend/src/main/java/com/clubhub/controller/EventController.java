@@ -10,6 +10,7 @@ import com.clubhub.repository.EventRepository;
 import com.clubhub.repository.MemberRepository;
 import com.clubhub.security.ClubHubPrincipal;
 import com.clubhub.security.ClubPermissions;
+import com.clubhub.service.NotificationService;
 import com.clubhub.dto.AttendanceEntryRequest;
 import com.clubhub.dto.AttendanceResponse;
 import com.clubhub.entities.Attendance;
@@ -42,19 +43,23 @@ public class EventController {
     private final AttendanceRepository attendanceRepository;
     // The one officer-or-administrator check, shared with ClubController (NFR-009-02)
     private final ClubPermissions clubPermissions;
+    // In-app notifications for the club's members (FR-005-01)
+    private final NotificationService notificationService;
 
     public EventController(
             EventRepository eventRepository,
             ClubRepository clubRepository,
             MemberRepository memberRepository,
             AttendanceRepository attendanceRepository,
-            ClubPermissions clubPermissions) {
+            ClubPermissions clubPermissions,
+            NotificationService notificationService) {
 
         this.eventRepository = eventRepository;
         this.clubRepository = clubRepository;
         this.memberRepository = memberRepository;
         this.attendanceRepository = attendanceRepository;
         this.clubPermissions = clubPermissions;
+        this.notificationService = notificationService;
     }
 
     @PostMapping("/clubs/{clubID}/events")
@@ -111,7 +116,10 @@ public class EventController {
         // 6. Save the event in PostgreSQL
         Event savedEvent = eventRepository.save(event);
 
-        // 7. Return the generated event ID
+        // 7. Notify every member of the club, the officer who created it too (FR-005-01, #67)
+        notificationService.eventCreated(club, savedEvent);
+
+        // 8. Return the generated event ID
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(savedEvent.getEventID());
     }

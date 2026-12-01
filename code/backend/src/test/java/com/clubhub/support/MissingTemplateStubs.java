@@ -9,24 +9,25 @@ import org.springframework.core.Ordered;
 import org.springframework.web.servlet.View;
 import org.springframework.web.servlet.ViewResolver;
 
-// Test-only stand-ins for the admin pages that FR-009.2 (#63) builds: templates/admin/clubs.html and admin/feedback.html.
+// Test-only stand-ins for pages the front end hasn't built yet: templates/admin/clubs.html and admin/feedback.html
+// (FR-009.2, #63), and templates/notifications.html (FR-005.2 front end).
 // Until they exist, rendering those views fails, so a test of the back end would fail for a missing page instead of
-// a broken controller. With @Import(AdminTemplateStubs.class) the test still checks the view name and the model,
-// which is the contract in specs/features/roles-and-approval/design.md. Never part of the app itself.
+// a broken controller. With @Import(MissingTemplateStubs.class) the test still checks the view name and the model,
+// which is the contract in each feature's design.md. Never part of the app itself. Remove a name once its template exists.
 @TestConfiguration
-public class AdminTemplateStubs {
-    private static final Set<String> ADMIN_VIEWS = Set.of("admin/clubs", "admin/feedback");
+public class MissingTemplateStubs {
+    private static final Set<String> MISSING_VIEWS = Set.of("admin/clubs", "admin/feedback", "notifications");
 
     @Bean
-    public ViewResolver adminTemplateStubResolver() {
+    public ViewResolver missingTemplateStubResolver() {
         return new StubResolver();
     }
 
-    // Answers only for the two admin views, before Thymeleaf; every other view still renders its real template
+    // Answers only for those views, before Thymeleaf; every other view still renders its real template
     private static class StubResolver implements ViewResolver, Ordered {
         @Override
         public View resolveViewName(String viewName, Locale locale) {
-            return ADMIN_VIEWS.contains(viewName) ? new EmptyHtmlView() : null;
+            return MISSING_VIEWS.contains(viewName) ? new EmptyHtmlView() : null;
         }
 
         @Override

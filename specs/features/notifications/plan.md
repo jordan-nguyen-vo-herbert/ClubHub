@@ -3,17 +3,17 @@
 ## Tasks
 
 ### FR-005.2 Back End: Email notifications, delivered in-app (#67, Yohann)
-- [ ] `NotificationType`: the ten types in `design.md`, each with a label
-- [ ] `Notification`: recipient (a student), type, message (up to 500 characters), link, creation time and read flag, with `markRead()`
-- [ ] `NotificationRepository`: a student's notifications newest first, one of them by ID and recipient, and their unread count
-- [ ] `NotificationService`: `notifyStudent`, `notifyMembers` and `notifyOfficers`
-- [ ] `EventController`: notify every member after an event is created (FR-005-01)
-- [ ] `AdminController`: notify the founder after approve and reject, every member before a club is deleted, and the member (and a demoted President) after a role change (FR-005-02, FR-005-03, FR-005-05)
-- [ ] `ClubController`: notify the officers of a join request, the student when it is accepted or rejected, and a student added or removed (FR-005-04, FR-005-05)
-- [ ] `NotificationController` and `NotificationResponse`: the list, mark one read, mark all read (FR-005-07, FR-005-08)
-- [ ] `UnreadNotificationsAdvice`: `${unreadNotificationCount}` on every page (FR-005-09)
-- [ ] `SecurityConfig`: `/notifications` and below for `STUDENT` only (NFR-005-04)
-- [ ] Tests: one per scenario in `requirements.md`, with the test-only template stand-in extended to `notifications`
+- [x] `NotificationType`: the ten types in `design.md`, each with a label
+- [x] `Notification`: recipient (a student), type, message (up to 500 characters), link, creation time and read flag, with `markRead()`
+- [x] `NotificationRepository`: a student's notifications newest first, one of them by ID and recipient, and their unread count
+- [x] `NotificationService`: `notifyStudent`, `notifyMembers` and `notifyOfficers`
+- [x] `EventController`: notify every member after an event is created (FR-005-01)
+- [x] `AdminController`: notify the founder after approve and reject, every member before a club is deleted, and the member (and a demoted President) after a role change (FR-005-02, FR-005-03, FR-005-05)
+- [x] `ClubController`: notify the officers of a join request, the student when it is accepted or rejected, and a student added or removed (FR-005-04, FR-005-05)
+- [x] `NotificationController` and `NotificationResponse`: the list, mark one read, mark all read (FR-005-07, FR-005-08)
+- [x] `UnreadNotificationsAdvice`: `${unreadNotificationCount}` on every page (FR-005-09)
+- [x] `SecurityConfig`: `/notifications` and below for `STUDENT` only (NFR-005-04)
+- [x] Tests: one per scenario in `requirements.md`, with the test-only template stand-in extended to `notifications`
 - [ ] Check by hand against the local PostgreSQL: create an event, approve and reject a club, a join request, and read the notifications as a student
 
 ### Front end (TBD)

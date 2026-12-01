@@ -84,6 +84,16 @@ classDiagram
         +countByRecipientIdAndReadFalse(Long) long
     }
     class NotificationService {
+        +eventCreated(Club, Event) void
+        +clubApproved(Club) void
+        +clubRejected(Club) void
+        +clubDeleted(Club) void
+        +joinRequested(Club, Student) void
+        +joinAccepted(Club, Student) void
+        +joinRejected(Club, Student) void
+        +memberAdded(Club, Student) void
+        +memberRemoved(Club, Student) void
+        +roleChanged(Club, Member) void
         +notifyStudent(Student, NotificationType, String, String) void
         +notifyMembers(Club, NotificationType, String, String) void
         +notifyOfficers(Club, NotificationType, String, String) void
@@ -122,7 +132,7 @@ classDiagram
   - `NotificationResponse` (new, `dto`): what the notifications page shows.
   - `EventController`, `AdminController`, `ClubController` and `SecurityConfig` (changed).
 - **Responsibilities:**
-  - Each controller calls `NotificationService` right after its action has succeeded, never before, so a refused or failed action sends nothing.
+  - Each controller calls `NotificationService` right after its action has succeeded, never before, so a refused or failed action sends nothing. The service has one method per situation (`eventCreated`, `clubRejected` and so on), so every message's wording lives in one file; they are built on `notifyStudent`, `notifyMembers` and `notifyOfficers`. The one exception to "after": a club's members are notified just before it is deleted, while they can still be found, in the same transaction, so a failed delete rolls the notifications back too.
   - A notification stores its message and link as text, and only the student it is for as a link to another table. Deleting a club therefore never trips over notifications that mention it (NFR-005-03), and the members of a deleted club are notified before it is deleted.
   - `NotificationController` only reads and changes notifications through `findByIdAndRecipientId`, with the student ID from the sign-in, so another student's notification is simply "not found" (NFR-005-01).
   - Marking a notification read redirects to its link only if the link is a path inside ClubHub (it starts with a single `/`). Links are written by the server, so this is a safety net against ever redirecting outside the app.

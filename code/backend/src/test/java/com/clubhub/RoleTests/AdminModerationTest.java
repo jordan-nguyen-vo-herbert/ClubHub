@@ -21,7 +21,7 @@ import com.clubhub.repository.MemberRepository;
 import com.clubhub.repository.MembershipRequestRepository;
 import com.clubhub.repository.StudentRepository;
 import com.clubhub.security.StudentPrincipal;
-import com.clubhub.support.AdminTemplateStubs;
+import com.clubhub.support.MissingTemplateStubs;
 import com.clubhub.support.WithMockAdmin;
 
 import java.time.LocalDate;
@@ -54,7 +54,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @Transactional
 @ActiveProfiles("test")
-@Import(AdminTemplateStubs.class)
+@Import(MissingTemplateStubs.class)
 @WithMockAdmin
 public class AdminModerationTest {
 

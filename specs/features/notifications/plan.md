@@ -14,7 +14,7 @@
 - [x] `UnreadNotificationsAdvice`: `${unreadNotificationCount}` on every page (FR-005-09)
 - [x] `SecurityConfig`: `/notifications` and below for `STUDENT` only (NFR-005-04)
 - [x] Tests: one per scenario in `requirements.md`, with the test-only template stand-in extended to `notifications`
-- [ ] Check by hand against the local PostgreSQL: create an event, approve and reject a club, a join request, and read the notifications as a student
+- [x] Check by hand against the local PostgreSQL: create an event, approve and reject a club, a join request, and read the notifications as a student
 
 ### Front end (TBD)
 - [ ] `notifications.html`, from the fixed names in `design.md`

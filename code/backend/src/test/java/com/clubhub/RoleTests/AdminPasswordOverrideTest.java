@@ -14,8 +14,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * FR-009-01: a deployed server replaces the default password by setting CLUBHUB_ADMIN_PASSWORD (NFR-009-03).
  * Set here as a property, which Spring reads the same way as the environment variable on Railway.
+ * It uses its own H2 database: on the shared one, its startup would change the administrator's password for every
+ * test that runs after it, and AdminAccountTest would fail or pass depending on the order the tests run in.
  */
-@SpringBootTest(properties = "CLUBHUB_ADMIN_PASSWORD=Deployed-Secret-42")
+@SpringBootTest(properties = {"CLUBHUB_ADMIN_PASSWORD=Deployed-Secret-42",
+        "spring.datasource.url=jdbc:h2:mem:clubhubadminoverride;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE"})
 @ActiveProfiles("test")
 public class AdminPasswordOverrideTest {
 

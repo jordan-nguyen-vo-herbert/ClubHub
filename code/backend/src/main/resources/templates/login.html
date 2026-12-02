@@ -19,8 +19,9 @@
             <form th:action="@{/login}" method="post">
                 <div>
                     <label for="email">WSU email</label>
-                    <!--/* ${email} is the email from the failed attempt, so it stays in the field (FR-010-07) */-->
-                    <input type="email" id="email" name="email" th:value="${email}"
+                    <!--/* ${email} is the email from the failed attempt, so it stays in the field (FR-010-07)
+                         type="text", not "email", so the administrator can type "admin"; the server still checks students' emails (FR-009.2) */-->
+                    <input type="text" id="email" name="email" th:value="${email}"
                            placeholder="first.last@wsu.edu" autocomplete="username" required autofocus />
                 </div>
                 <div>

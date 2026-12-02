@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <title>Feedback - ClubHub</title>
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="wide">
+    <header th:replace="~{fragments/nav :: header}"></header>
+    <!--/* The administrator's feedback inbox (FR-009.2), from the Figma design. The back end is AdminController.feedbackList.
+         Model: ${feedback}, a FeedbackResponse list, newest first (FR-009-14) */-->
+    <section>
+        <h1>Feedback</h1>
+        <p class="hint">Everything students sent through Send Feedback, newest first.</p>
+
+        <p class="empty-state" th:if="${#lists.isEmpty(feedback)}">No feedback yet.</p>
+
+        <article class="review-card" th:each="item : ${feedback}">
+            <div class="review-top">
+                <span class="tag" th:text="${item.category.category}">Bug report</span>
+                <span class="meta" th:if="${item.submittedAt}"
+                      th:text="${#temporals.format(item.submittedAt, 'MMM d, yyyy, h:mm a')}">Dec 1, 2026, 9:14 PM</span>
+            </div>
+            <p class="feedback-message" th:text="${item.message}">The Request to Join button does nothing on the Chess Club page.</p>
+            <p class="meta">
+                From <span th:text="${item.senderName}">Daniel Diyali</span>
+                &middot; <a th:href="'mailto:' + ${item.senderEmail}" th:text="${item.senderEmail}">daniel.diyali@wsu.edu</a>
+            </p>
+        </article>
+    </section>
+</body>
+</html>

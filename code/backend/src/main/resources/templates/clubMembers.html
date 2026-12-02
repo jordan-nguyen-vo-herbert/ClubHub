@@ -9,7 +9,8 @@
 <body>
     <header th:replace="~{fragments/nav :: header}"></header>
     <!--/* Member management page (FR-004.2), officers only: ClubController.manageMembers refuses anyone else with 403
-         Model: ${club} (Club), ${members} (Member list), ${requests} (pending MembershipRequests)
+         Model: ${club} (Club), ${members} (Member list), ${requests} (pending MembershipRequests),
+         ${isAdmin} and ${roleOptions} for the administrator's role picker (FR-009.2)
          After an action, ClubController sends one of ${success}, ${error} or ${addError} (with ${studentNumber}) */-->
     <section>
         <h1>Manage members</h1>
@@ -46,9 +47,19 @@
                        th:text="${member.student.firstName} + ' ' + ${member.student.lastName}">First Last</a>
                     <span class="request-area">
                         WSU ID <span th:text="${member.student.studentNumber}">011111111</span>
-                        &middot; <span th:text="${member.role.role}">President</span>
+                        <th:block th:unless="${isAdmin}">&middot; <span th:text="${member.role.role}">President</span></th:block>
                     </span>
                 </div>
+                <!--/* Only the administrator can change a member's role (FR-009-11), AdminController checks the President rule */-->
+                <form th:if="${isAdmin}" class="role-form"
+                      th:action="@{/admin/clubs/{clubID}/members/{memberID}/role(clubID=${club.clubID}, memberID=${member.memberID})}"
+                      method="post">
+                    <select name="role" th:id="'role-' + ${member.memberID}" aria-label="Role">
+                        <option th:each="r : ${roleOptions}" th:value="${r}" th:text="${r.role}"
+                                th:selected="${r == member.role}">President</option>
+                    </select>
+                    <button type="submit" class="small secondary">Save role</button>
+                </form>
                 <!--/* No Remove button on the officer's own row, so they can't lock themselves out of this page */-->
                 <form th:unless="${member.student.id == #authentication.principal.studentId}"
                       th:action="@{/clubs/{clubID}/manage/remove/{memberID}(clubID=${club.clubID}, memberID=${member.memberID})}"

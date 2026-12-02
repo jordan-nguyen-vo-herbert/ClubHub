@@ -21,13 +21,14 @@
 - [x] Tests: `@WithMockAdmin`, a test-only stand-in for the two admin templates FR-009.2 adds, one test per FR-009.1 scenario, and approve the clubs in the existing search and navigation tests, which now only find approved clubs
 - [x] Check by hand against the local PostgreSQL: sign in as `admin`, approve, reject, delete, change a role, and every student-only action as the administrator
 
-### FR-009.2 Front End: Admin review page (#63, TBD)
-- [ ] `admin/clubs.html` and `admin/feedback.html`, from the fixed names in `design.md`
-- [ ] `fragments/nav.html`: "Admin" for `hasRole('ADMIN')`; "Register a club", "My student profile" and "My Club Requests" for `hasRole('STUDENT')`
-- [ ] `login.html`: `type="text"` for the email field, so `admin` can be typed
-- [ ] `clubMembers.html`: the role control for the administrator
-- [ ] `myClubs.html`: the status, a link for approved clubs and the reason for rejected clubs
-- [ ] `club.html`: the confirmation says an administrator will review the request
+### FR-009.2 Front End: Admin review page (#63, Daniel)
+- [x] `admin/clubs.html` and `admin/feedback.html`, from the fixed names in `design.md`
+- [x] `fragments/nav.html`: "Review clubs" and "Feedback inbox" for `hasRole('ADMIN')`; "Register a club", "My student profile" and "My Club Requests" for `hasRole('STUDENT')`
+- [x] `login.html`: `type="text"` for the email field, so `admin` can be typed
+- [x] `clubMembers.html`: the role control for the administrator
+- [x] `myClubs.html`: the status, a link for approved clubs and the reason for rejected clubs
+- [x] `club.html`: the confirmation says an administrator will review the request
+- [x] Template tests (`RoleTests/AdminPagesTest`) and browser tests (`SeleniumTests/Sprint3SeleniumTest`)
 
 ### Tests
 - [ ] `validation.md` for this folder (TBD)

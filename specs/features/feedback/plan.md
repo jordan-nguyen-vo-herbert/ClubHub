@@ -14,10 +14,10 @@
 - [x] White-box tests for each FR-008.1 scenario (`FeedbackBackEndTest`), with `@ActiveProfiles("test")` so they run on H2, not the local PostgreSQL
 - [x] Check by hand against the local PostgreSQL (`docker compose up -d`): send feedback, send an empty form, send a long message, open `/feedback` signed out, and confirm the row in the `feedback` table
 
-### FR-008.2 Front End: Feedback form (#65, TBD)
-- [ ] `feedback.html`: style the plain page from FR-008.1, keeping its field names, messages and links, and mark the required fields
-- [ ] `fragments/nav.html`: a "Feedback" link for signed-in users (FR-006-01 lists the header links)
-- [ ] Check by hand in a browser: the form, each error message, and the confirmation
+### FR-008.2 Front End: Feedback form (#65, Daniel)
+- [x] `feedback.html`: style the plain page from FR-008.1, keeping its field names, messages and links, and mark the required fields
+- [x] `fragments/nav.html`: a "Send feedback" link for signed-in users (FR-006-01 lists the header links)
+- [x] Check in a browser: the form, each error message, and the confirmation (`SeleniumTests/Sprint3SeleniumTest`)
 
 ### Tests
 - [ ] `validation.md` for this folder (TBD)

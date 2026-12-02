@@ -9,10 +9,11 @@
 <body>
     <header th:replace="~{fragments/nav :: header}"></header>
     <section>
-        <!--/* Only right after registering, a flash attribute lasts for one page view (FR-002-05). Plain for now, Daniel styles it in FR-002.8 */-->
+        <!--/* Only right after registering, a flash attribute lasts for one page view (FR-002-05).
+             It says who reviews the request now that administrators approve clubs (FR-009.2) */-->
         <div class="success" role="status" th:if="${registered}">
             <strong>Registration submitted.</strong>
-            Your club registration was submitted and is waiting for approval.
+            Your club registration was submitted and is waiting for approval. An administrator will review it.
             <a th:href="@{/clubs/mine}">View My Club Requests</a>
         </div>
         <!--/* Result of "Request to Join": request sent, already a member, or a request already pending (FR-004-04) */-->

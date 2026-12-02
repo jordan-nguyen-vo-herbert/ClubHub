@@ -302,3 +302,189 @@ button.secondary {
 button.secondary:hover {
     background-color: #fdecee;
 }
+
+/* Feedback form (feedback.html), FR-008.2 */
+
+/* "Fields marked * are required." sits right at the top of the card */
+.card > .links:first-child {
+    margin-top: 0;
+}
+
+/* Character count under the message box, right-aligned like the design */
+.char-count {
+    margin: 4px 0 0;
+    color: #555;
+    font-size: 0.9rem;
+    text-align: right;
+}
+
+/* Admin pages (admin/clubs.html, admin/feedback.html), FR-009.2
+   A review card needs more room than a form, so these pages use a wider column */
+body.wide > :not(.site-header) {
+    max-width: 760px;
+}
+
+/* Status filter on the review page: one pill link per status, the selected one filled in */
+.filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.filter-tabs a {
+    padding: 6px 14px;
+    border: 1px solid #981e32;
+    border-radius: 999px;
+    color: #981e32;
+    font-size: 0.9rem;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.filter-tabs a.selected {
+    background-color: #981e32;
+    color: #fff;
+}
+
+/* One club registration or one piece of feedback */
+.review-card {
+    margin-bottom: 16px;
+    padding: 16px 18px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background-color: #fafafa;
+}
+
+.review-card h2 {
+    margin: 0;
+    color: #981e32;
+    font-size: 1.15rem;
+}
+
+.review-card p {
+    margin: 8px 0;
+}
+
+/* Name on the left and status on the right, or category and date for feedback */
+.review-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.meta {
+    color: #555;
+    font-size: 0.9rem;
+}
+
+/* Founder, advisor, meetings and contact as label and value pairs */
+.details {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 4px 8px;
+    margin: 8px 0;
+    font-size: 0.9rem;
+}
+
+.details dt {
+    font-weight: bold;
+}
+
+.details dd {
+    margin: 0;
+}
+
+/* Why a club was rejected, on the review page and on My Club Requests */
+.reason {
+    color: #b00020;
+    font-size: 0.9rem;
+}
+
+/* Approve, reject and delete in one row under a line */
+.review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #ddd;
+}
+
+.review-actions form {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+}
+
+/* The reject form takes the free space, so the reason box is as wide as it can be */
+.review-actions form.reject-form {
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+.review-actions .reject-form input {
+    flex: 1;
+    width: auto;
+    min-width: 160px;
+    padding: 6px 8px;
+    font-size: 0.9rem;
+}
+
+.review-actions .reject-form .error {
+    flex-basis: 100%;
+}
+
+/* Delete always sits at the right end of the row */
+.review-actions form.delete-form {
+    margin-left: auto;
+}
+
+/* Feedback category as a small grey label */
+.tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 1px solid #999;
+    border-radius: 999px;
+    background-color: #fff;
+    color: #555;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+/* The message keeps the line breaks the student typed */
+.feedback-message {
+    white-space: pre-wrap;
+}
+
+/* My Club Requests (myClubs.html): the reason under a rejected club's row */
+.request-detail {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.request-detail .request-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.request-detail .reason {
+    margin: 6px 0 0;
+}
+
+/* Member management for the administrator (clubMembers.html): the role picker next to each member */
+.role-form {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+}
+
+.role-form select {
+    width: auto;
+    padding: 6px;
+    font-size: 0.9rem;
+}

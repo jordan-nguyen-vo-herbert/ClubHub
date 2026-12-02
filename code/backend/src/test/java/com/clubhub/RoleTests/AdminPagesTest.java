@@ -73,7 +73,7 @@ public class AdminPagesTest {
     public void statusFilterMarksTheSelectedStatus() throws Exception {
         String page = page("/admin/clubs?status=PENDING");
 
-        assertThat(page).containsPattern("<a href=\"/admin/clubs\\?status=PENDING\" class=\"selected\">Pending</a>");
+        assertThat(page).containsPattern("<a href=\"/admin/clubs\\?status=PENDING\"\\s+class=\"selected\">Pending</a>");
         assertThat(page).contains("No clubs to show.");
     }
 
@@ -120,6 +120,17 @@ public class AdminPagesTest {
         assertThat(page).contains("href=\"/admin/clubs\"", "href=\"/admin/feedback\"", "Signed in as <strong>Administrator</strong>");
         assertThat(page).doesNotContain("href=\"/clubForm\"", "href=\"/clubs/mine\"", "href=\"/feedback\"");
         assertThat(page).contains("action=\"/admin/clubs/" + club.getClubID() + "/members/", "name=\"role\"", "Save role");
+    }
+
+    @Test
+    @WithMockAdmin
+    public void administratorHomePageOnlyLinksToPagesTheAdministratorCanOpen() throws Exception {
+        String page = page("/");
+        String content = page.substring(page.indexOf("</header>"));
+
+        assertThat(content).contains("href=\"/admin/clubs\"", "href=\"/admin/feedback\"", "href=\"/clubs/search\"");
+        assertThat(content).doesNotContain("href=\"/clubForm\"", "href=\"/profile\"", "href=\"/clubs/mine\"",
+                "href=\"/feedback\"");
     }
 
     @Test

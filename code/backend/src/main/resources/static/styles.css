@@ -488,3 +488,8 @@ body.wide > :not(.site-header) {
     padding: 6px;
     font-size: 0.9rem;
 }
+
+/* Keeps "Save role" on one line next to the dropdown */
+.role-form button {
+    white-space: nowrap;
+}

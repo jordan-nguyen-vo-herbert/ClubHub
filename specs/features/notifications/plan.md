@@ -17,8 +17,8 @@
 - [x] Check by hand against the local PostgreSQL: create an event, approve and reject a club, a join request, and read the notifications as a student
 
 ### Front end (TBD)
-- [ ] `notifications.html`, from the fixed names in `design.md`
-- [ ] `fragments/nav.html`: a "Notifications" link with the unread badge for students
+- [x] `notifications.html`, from the fixed names in `design.md`, with rendered-page tests in `NotificationPageTest`
+- [x] `fragments/nav.html` and `index.html`: a "Notifications" link for students, with the unread badge in the header
 
 ### Coordination
 - [ ] `mission.md` and `roadmap.md`: change "Email notifications" and "every club member gets an email" to in-app notifications, as decided in this spec
@@ -41,7 +41,7 @@ All paths are under `code/backend/`.
 - `src/main/java/com/clubhub/dto/NotificationResponse.java` (new): what the page shows
 - `src/main/java/com/clubhub/controller/EventController.java`, `AdminController.java`, `ClubController.java`: send notifications
 - `src/main/java/com/clubhub/security/SecurityConfig.java`: students only
-- `src/test/java/com/clubhub/support/AdminTemplateStubs.java`: renamed `MissingTemplateStubs`, and also stands in for `notifications`
+- `src/test/java/com/clubhub/support/AdminTemplateStubs.java`: renamed `MissingTemplateStubs` and extended to `notifications`, then deleted once FR-009.2 and the notifications page added the real templates
 - `src/test/java/com/clubhub/NotificationTests/` (new): the tests
 
 ## Dependencies

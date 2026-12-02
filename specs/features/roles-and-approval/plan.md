@@ -52,7 +52,7 @@ All paths are under `code/backend/`.
 - `src/main/java/com/clubhub/entities/Club.java`, `Member.java`: review and role changes
 - `src/main/java/com/clubhub/repository/ClubRepository.java`, `EventRepository.java`, `AttendanceRepository.java`, `MembershipRequestRepository.java`: approved-only search and deleting a club
 - `src/main/resources/application.yaml`: the administrator settings
-- `src/test/java/com/clubhub/support/WithMockAdmin.java`, `AdminTemplateStubs.java` (new): test helpers
+- `src/test/java/com/clubhub/support/WithMockAdmin.java` (new), and `AdminTemplateStubs.java` (new, deleted once FR-009.2 added the real admin templates): test helpers
 - `src/test/java/com/clubhub/RoleTests/` (new): the FR-009.1 tests
 - `src/test/java/com/clubhub/ClubTests/` and `NavigationTests/`: approve the clubs the search tests look for
 

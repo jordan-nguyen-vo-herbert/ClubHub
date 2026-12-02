@@ -9,7 +9,6 @@ import com.clubhub.entities.Student;
 import com.clubhub.repository.NotificationRepository;
 import com.clubhub.repository.StudentRepository;
 import com.clubhub.security.StudentPrincipal;
-import com.clubhub.support.MissingTemplateStubs;
 import com.clubhub.support.WithMockAdmin;
 
 import java.util.List;
@@ -18,13 +17,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -33,14 +33,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * White-box tests for reading notifications, FR-005.2 (#67): FR-005-07 to FR-005-09 and NFR-005-01, NFR-005-04 in
- * specs/features/notifications/requirements.md. The page itself is front-end work, so it is stood in for by
- * MissingTemplateStubs and these tests check its view name and model.
+ * specs/features/notifications/requirements.md. The requests render the
+ * real notifications.html, so a broken template fails these tests too.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
 @ActiveProfiles("test")
-@Import(MissingTemplateStubs.class)
 public class NotificationPageTest {
 
     @Autowired
@@ -166,5 +165,75 @@ public class NotificationPageTest {
         mockMvc.perform(get("/notifications")).andExpect(status().isForbidden());
         mockMvc.perform(post("/notifications/read-all").with(csrf())).andExpect(status().isForbidden());
         mockMvc.perform(get("/")).andExpect(model().attribute("unreadNotificationCount", 0L));
+    }
+
+    /**
+     * The real notifications page shows each message, "Open" for one with a link and "Mark as read" for one
+     * without, highlights unread ones, and offers "Mark all as read" while something is unread (FR-005-07, FR-005-08).
+     */
+    @Test
+    public void pageShowsTheNotificationsAndTheirActions() throws Exception {
+        Student student = saveStudent(priya);
+        Notification withLink = notify(student, "New event in Chess Club: Game Night.", "/clubs/7");
+        notify(student, "Chess Club was deleted by an administrator.", null);
+
+        mockMvc.perform(get("/notifications").with(as(student)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<title>Notifications - ClubHub</title>")))
+                .andExpect(content().string(containsString("2 unread")))
+                .andExpect(content().string(containsString("New event in Chess Club: Game Night.")))
+                .andExpect(content().string(containsString("Chess Club was deleted by an administrator.")))
+                .andExpect(content().string(containsString("/notifications/" + withLink.getId() + "/read")))
+                .andExpect(content().string(containsString(">Open</button>")))
+                .andExpect(content().string(containsString(">Mark as read</button>")))
+                .andExpect(content().string(containsString("Mark all as read")))
+                .andExpect(content().string(containsString("review-card notification unread")));
+
+        mockMvc.perform(post("/notifications/read-all").with(csrf()).with(as(student)));
+        mockMvc.perform(get("/notifications").with(as(student)))
+                .andExpect(content().string(containsString("0 unread")))
+                .andExpect(content().string(not(containsString("Mark all as read"))))
+                .andExpect(content().string(not(containsString(">Mark as read</button>"))));
+    }
+
+    /**
+     * A student with nothing yet sees the empty message.
+     */
+    @Test
+    public void pageSaysWhenThereAreNoNotifications() throws Exception {
+        mockMvc.perform(get("/notifications").with(as(saveStudent(priya))))
+                .andExpect(content().string(containsString("No notifications yet.")));
+    }
+
+    /**
+     * FR-005-09: the header links to the notifications page for students, with the unread count as a badge
+     * that disappears at 0. Signed-out visitors and the administrator don't get the link.
+     */
+    @Test
+    public void headerShowsTheNotificationsLinkAndUnreadBadge() throws Exception {
+        Student student = saveStudent(priya);
+        notify(student, "One", null);
+        notify(student, "Two", null);
+
+        mockMvc.perform(get("/").with(as(student)))
+                .andExpect(content().string(containsString("href=\"/notifications\">Notifications<span class=\"nav-badge\">2</span>")));
+
+        mockMvc.perform(post("/notifications/read-all").with(csrf()).with(as(student)));
+        mockMvc.perform(get("/").with(as(student)))
+                .andExpect(content().string(containsString("href=\"/notifications\">Notifications</a>")))
+                .andExpect(content().string(not(containsString("nav-badge"))));
+
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(not(containsString("href=\"/notifications\""))));
+    }
+
+    /**
+     * The administrator's header has no notifications link, because the page refuses them (NFR-005-04).
+     */
+    @Test
+    @WithMockAdmin
+    public void administratorsHeaderHasNoNotificationsLink() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(content().string(not(containsString("href=\"/notifications\""))));
     }
 }

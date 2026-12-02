@@ -25,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Transactional
 @WithMockStudent // profile pages need a signed-in student (FR-010-05), signed in as a test student so the header can show their first name
 @ActiveProfiles("test")
+@SuppressWarnings("null")
 public class StudentProfilePageTest {
 
     @Autowired

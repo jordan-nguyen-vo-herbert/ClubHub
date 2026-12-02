@@ -20,6 +20,7 @@
             <li sec:authorize="hasRole('STUDENT')"><a th:href="@{/profile}">My student profile</a></li>
             <li sec:authorize="hasRole('STUDENT')"><a th:href="@{/clubs/mine}">My Club Requests</a></li>
             <li sec:authorize="hasRole('STUDENT')"><a th:href="@{/feedback}">Send feedback</a></li>
+            <li sec:authorize="hasRole('STUDENT')"><a th:href="@{/notifications}">Notifications</a></li>
             <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/clubs}">Review clubs</a></li>
             <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin/feedback}">Feedback inbox</a></li>
         </ul>

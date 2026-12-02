@@ -21,6 +21,10 @@
             <a sec:authorize="hasRole('STUDENT')" th:href="@{/clubs/mine}">My Club Requests</a>
             <!--/* Feedback form (FR-008.2) */-->
             <a sec:authorize="hasRole('STUDENT')" th:href="@{/feedback}">Send feedback</a>
+            <!--/* In-app notifications, with the unread count from UnreadNotificationsAdvice as a badge (FR-005-09) */-->
+            <a sec:authorize="hasRole('STUDENT')" th:href="@{/notifications}">Notifications<span class="nav-badge"
+                  th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                  th:text="${unreadNotificationCount}">2</span></a>
             <!--/* The administrator's pages (FR-009.2) */-->
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/clubs}">Review clubs</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/feedback}">Feedback inbox</a>

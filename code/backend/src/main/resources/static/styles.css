@@ -49,10 +49,13 @@ body > :not(.site-header) {
 /* The links take the middle, which pushes the sign-in state to the right */
 .site-header nav {
     flex: 1;
+    flex-wrap: wrap; /* with many links, whole links move to a second row instead of breaking inside a link */
+    row-gap: 6px;
 }
 
 .site-header nav a {
     font-weight: normal;
+    white-space: nowrap; /* keeps "Search clubs" and a link's badge on one line */
 }
 
 .site-header form {
@@ -492,4 +495,36 @@ body.wide > :not(.site-header) {
 /* Keeps "Save role" on one line next to the dropdown */
 .role-form button {
     white-space: nowrap;
+}
+
+/* In-app notifications (notifications.html and the header), FR-005.2
+   The list reuses the review-card, tag and meta styles from the admin pages */
+
+/* Unread count next to "Notifications" in the header */
+.nav-badge {
+    display: inline-block;
+    min-width: 1.2em;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background-color: #fff;
+    color: #981e32;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* An unread notification stands out with a crimson edge and a white background */
+.review-card.unread {
+    border-left: 4px solid #981e32;
+    background-color: #fff;
+}
+
+.notification form {
+    margin: 0;
+}
+
+/* Space between "Mark all as read" and the first notification */
+.notifications-actions {
+    margin-bottom: 16px;
 }

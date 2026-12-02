@@ -14,6 +14,7 @@ import com.clubhub.repository.EventRepository;
 import com.clubhub.repository.FeedbackRepository;
 import com.clubhub.repository.MemberRepository;
 import com.clubhub.repository.MembershipRequestRepository;
+import com.clubhub.service.NotificationService;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -47,16 +48,20 @@ public class AdminController {
     private final EventRepository eventRepository;
     private final AttendanceRepository attendanceRepository;
     private final FeedbackRepository feedbackRepository;
+    // In-app notifications for founders and members (FR-005-02, FR-005-03, FR-005-05)
+    private final NotificationService notificationService;
 
     public AdminController(ClubRepository clubRepository, MemberRepository memberRepository,
             MembershipRequestRepository membershipRequestRepository, EventRepository eventRepository,
-            AttendanceRepository attendanceRepository, FeedbackRepository feedbackRepository) { // Spring passes all of these in automatically
+            AttendanceRepository attendanceRepository, FeedbackRepository feedbackRepository,
+            NotificationService notificationService) { // Spring passes all of these in automatically
         this.clubRepository = clubRepository;
         this.memberRepository = memberRepository;
         this.membershipRequestRepository = membershipRequestRepository;
         this.eventRepository = eventRepository;
         this.attendanceRepository = attendanceRepository;
         this.feedbackRepository = feedbackRepository;
+        this.notificationService = notificationService;
     }
 
     // The review list, all clubs or one status (FR-009-03), e.g. /admin/clubs?status=PENDING
@@ -108,6 +113,7 @@ public class AdminController {
         }
         club.approve(); // now visible to every student (FR-009-04)
         clubRepository.save(club);
+        notificationService.clubApproved(club); // the founder hears about it (FR-005-02)
         redirectAttributes.addFlashAttribute("success", "Approved " + club.getClubName() + ".");
         return "redirect:/admin/clubs"; // back to the list, so a refresh can't approve twice
     }
@@ -129,6 +135,7 @@ public class AdminController {
         }
         club.reject(trimmedReason); // the founder sees the reason on My Club Requests (FR-009-05)
         clubRepository.save(club);
+        notificationService.clubRejected(club); // and gets a notification with the reason (FR-005-02)
         redirectAttributes.addFlashAttribute("success", "Rejected " + club.getClubName() + ".");
         return "redirect:/admin/clubs";
     }
@@ -149,6 +156,9 @@ public class AdminController {
     @PostMapping("/clubs/{clubID}/delete") // POST: the administrator clicks "Delete"
     public String deleteClub(@PathVariable Long clubID, RedirectAttributes redirectAttributes) {
         Club club = findClub(clubID);
+        // Notify the members first, while they can still be found. Notifications keep only text, so they don't stop
+        // the delete, and they roll back with it if the delete fails (FR-005-03, NFR-005-03)
+        notificationService.clubDeleted(club);
         List<Event> events = eventRepository.findByClub(club);
         if (!events.isEmpty()) {
             attendanceRepository.deleteByEventIn(events);
@@ -195,11 +205,16 @@ public class AdminController {
                 if (other.getRole() == ClubRole.PRESIDENT && !other.getMemberID().equals(memberID)) {
                     other.changeRole(ClubRole.VICEPRESIDENT); // the previous President steps down
                     memberRepository.save(other);
+                    notificationService.roleChanged(club, other); // and is told so (FR-005-05)
                 }
             }
         }
+        boolean changed = member.getRole() != newRole;
         member.changeRole(newRole);
         memberRepository.save(member);
+        if (changed) { // no notification when the role stays the same
+            notificationService.roleChanged(club, member); // FR-005-05
+        }
         redirectAttributes.addFlashAttribute("success", member.getStudent().getFirstName() + " "
                 + member.getStudent().getLastName() + " is now " + newRole.getRole() + ".");
         return membersPage;

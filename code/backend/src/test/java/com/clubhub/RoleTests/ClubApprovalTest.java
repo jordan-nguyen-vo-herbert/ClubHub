@@ -15,7 +15,7 @@ import com.clubhub.repository.MembershipRequestRepository;
 import com.clubhub.repository.StudentRepository;
 import com.clubhub.security.AdminPrincipal;
 import com.clubhub.security.StudentPrincipal;
-import com.clubhub.support.AdminTemplateStubs;
+import com.clubhub.support.MissingTemplateStubs;
 
 import java.util.List;
 
@@ -41,13 +41,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * White-box tests for club approval, FR-009.1 (#62): FR-009-03 to FR-009-09 and NFR-009-01 in
  * specs/features/roles-and-approval/requirements.md. The admin review page itself is FR-009.2, so it is stood in for
- * by AdminTemplateStubs and these tests check its view name and model.
+ * by MissingTemplateStubs and these tests check its view name and model.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
 @ActiveProfiles("test")
-@Import(AdminTemplateStubs.class)
+@Import(MissingTemplateStubs.class)
 public class ClubApprovalTest {
 
     @Autowired

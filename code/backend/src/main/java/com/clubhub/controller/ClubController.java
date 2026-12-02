@@ -15,6 +15,7 @@ import com.clubhub.repository.MemberRepository;
 import com.clubhub.repository.MembershipRequestRepository;
 import com.clubhub.security.ClubHubPrincipal;
 import com.clubhub.security.ClubPermissions;
+import com.clubhub.service.NotificationService;
 import com.clubhub.entities.MembershipRequest;
 import com.clubhub.entities.RequestStatus;
 
@@ -47,14 +48,18 @@ public class ClubController {
     private final MembershipRequestRepository membershipRequestRepository;
     // The one officer-or-administrator check, shared with EventController (NFR-009-02)
     private final ClubPermissions clubPermissions;
+    // In-app notifications for join requests and membership changes (FR-005-04, FR-005-05)
+    private final NotificationService notificationService;
 
     public ClubController(ClubRepository clubRepository, StudentRepository studentRepository, MemberRepository memberRepository,
-            MembershipRequestRepository membershipRequestRepository, ClubPermissions clubPermissions) { // Spring passes all of these in automatically
+            MembershipRequestRepository membershipRequestRepository, ClubPermissions clubPermissions,
+            NotificationService notificationService) { // Spring passes all of these in automatically
         this.clubRepository = clubRepository;
         this.studentRepository = studentRepository;
         this.memberRepository = memberRepository;
         this.membershipRequestRepository = membershipRequestRepository;
         this.clubPermissions = clubPermissions;
+        this.notificationService = notificationService;
     }
 
     // Dropdown options for the club form and the area search, available in the template as ${areaOptions}
@@ -332,6 +337,7 @@ public class ClubController {
         }
         club.addMember(student, ClubRole.REGULARMEMBER);
         clubRepository.save(club);
+        notificationService.memberAdded(club, student); // FR-005-05
         redirectAttributes.addFlashAttribute("success", "Member successfully added!");
         return "redirect:/clubs/" + clubID + "/members";
     }
@@ -371,6 +377,7 @@ public class ClubController {
             HttpStatus.NOT_FOUND, "Member not found in this club");
         }
         memberRepository.delete(member);
+        notificationService.memberRemoved(member.getClub(), member.getStudent()); // FR-005-05
         redirectAttributes.addFlashAttribute("success", "Member successfully removed!");
         return "redirect:/clubs/" + clubID + "/members";
     }
@@ -409,6 +416,7 @@ public class ClubController {
         // Create and save the request
         MembershipRequest request = new MembershipRequest(student, club);
         membershipRequestRepository.save(request);
+        notificationService.joinRequested(club, student); // each officer of the club (FR-005-04)
         redirectAttributes.addFlashAttribute(
         "success", "Your membership request has been submitted!");
         return "redirect:/clubs/" + clubID;
@@ -484,6 +492,7 @@ public class ClubController {
         }
         request.accept();
         membershipRequestRepository.save(request);
+        notificationService.joinAccepted(club, request.getStudent()); // the student who asked (FR-005-04)
         redirectAttributes.addFlashAttribute(
         "success", "Membership request accepted!");
         return "redirect:/clubs/" + clubID + "/members"; // the member page lists the requests
@@ -523,6 +532,7 @@ public class ClubController {
 
         request.reject();
         membershipRequestRepository.save(request);
+        notificationService.joinRejected(request.getClub(), request.getStudent()); // the student who asked (FR-005-04)
 
         redirectAttributes.addFlashAttribute(
         "success", "Membership request rejected.");

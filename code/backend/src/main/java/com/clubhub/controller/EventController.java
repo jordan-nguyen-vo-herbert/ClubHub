@@ -148,21 +148,6 @@ public class EventController {
         // 4. Return the response
         return ResponseEntity.ok(response);
     }
-    private void checkOfficerPermission(
-        Student student, Club club) {
-
-        Optional<Member> membership =
-            memberRepository.findByStudentAndClub(student, club);
-
-        if (membership.isEmpty()
-            || membership.get().getRole() == ClubRole.REGULARMEMBER) {
-
-        throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Only club officers can manage attendance"
-            );
-        }
-    }
 
     @GetMapping("/clubs/{clubID}/events/{eventID}/attendance")
     @Transactional(readOnly = true)
@@ -180,7 +165,11 @@ public class EventController {
             );
 
     // Check officer permissions
-        checkOfficerPermission(club, principal);
+        clubPermissions.requireManager(
+            club,
+            principal,
+            "Only club officers or administrators can manage attendance"
+        );
 
     // Find the event
         Event event = eventRepository.findById(eventID)
@@ -250,7 +239,11 @@ public class EventController {
         );
 
     // 2. Check officer permissions, before anything else is read
-        checkOfficerPermission(club, principal);
+        clubPermissions.requireManager(
+            club,
+            principal,
+            "Only club officers or administrators can manage attendance"
+        );
 
     // 4. Find the event
         Event event = eventRepository.findById(eventID)

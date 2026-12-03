@@ -19,6 +19,9 @@ public interface AttendanceRepository
     // Find an existing record for a particular student and event
     Optional<Attendance> findByEventAndStudent_Id(
             Event event, Long studentId);
+    
+    // Restored for AdminController club deletion
+    void deleteByEventIn(List<Event> events);
         
     // Count students who actually attended events belonging to this club
     @Query("""

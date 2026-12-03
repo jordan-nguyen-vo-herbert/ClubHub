@@ -68,6 +68,8 @@ public class ClubPageTest {
                 "Testing whether the club page displays",
                 founder
         );
+        // The signed-in test student isn't the founder, and other students only see approved clubs (FR-009-07)
+        club.approve();
 
         Club savedClub = clubRepository.save(club);
 

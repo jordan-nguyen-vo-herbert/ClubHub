@@ -6,14 +6,16 @@ import com.clubhub.dto.MemberResponse;
 import com.clubhub.entities.AreaOfInterest;
 import com.clubhub.entities.Club;
 import com.clubhub.entities.ClubRole;
+import com.clubhub.entities.ClubStatus;
 import com.clubhub.entities.Member;
 import com.clubhub.entities.Student; // for the founder, the signed-in student
 import com.clubhub.repository.ClubRepository;
 import com.clubhub.repository.StudentRepository;
 import com.clubhub.repository.MemberRepository;
 import com.clubhub.repository.MembershipRequestRepository;
-import com.clubhub.security.StudentPrincipal;
-import com.clubhub.repository.MembershipRequestRepository;
+import com.clubhub.security.ClubHubPrincipal;
+import com.clubhub.security.ClubPermissions;
+import com.clubhub.service.NotificationService;
 import com.clubhub.entities.MembershipRequest;
 import com.clubhub.entities.RequestStatus;
 
@@ -44,12 +46,20 @@ public class ClubController {
     private final StudentRepository studentRepository; // to look up a club's founder by WSU ID
     private final MemberRepository memberRepository;
     private final MembershipRequestRepository membershipRequestRepository;
+    // The one officer-or-administrator check, shared with EventController (NFR-009-02)
+    private final ClubPermissions clubPermissions;
+    // In-app notifications for join requests and membership changes (FR-005-04, FR-005-05)
+    private final NotificationService notificationService;
 
-    public ClubController(ClubRepository clubRepository, StudentRepository studentRepository, MemberRepository memberRepository, MembershipRequestRepository membershipRequestRepository) { // Spring passes in both repositories automatically
+    public ClubController(ClubRepository clubRepository, StudentRepository studentRepository, MemberRepository memberRepository,
+            MembershipRequestRepository membershipRequestRepository, ClubPermissions clubPermissions,
+            NotificationService notificationService) { // Spring passes all of these in automatically
         this.clubRepository = clubRepository;
         this.studentRepository = studentRepository;
         this.memberRepository = memberRepository;
         this.membershipRequestRepository = membershipRequestRepository;
+        this.clubPermissions = clubPermissions;
+        this.notificationService = notificationService;
     }
 
     // Dropdown options for the club form and the area search, available in the template as ${areaOptions}
@@ -61,12 +71,50 @@ public class ClubController {
 
     // tells Springboot that this is the method associated with GET request
     @GetMapping("/clubs/{clubID}")
-    public String clubPage(@PathVariable Long clubID, Model model) {
+    public String clubPage(@PathVariable Long clubID, @AuthenticationPrincipal ClubHubPrincipal principal, Model model) {
         // No match -> HTTP 404, Spring shows templates/error/404.html
-        Club match = clubRepository.findById(clubID)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Club not found"));
+        Club match = findVisibleClub(clubID, principal); // a pending or rejected club is a 404 for other students too (FR-009-07)
         model.addAttribute("club", toClubResponse(match)); // available in the template as ${club}
+
+        // Where the signed-in user stands with this club, so club.html shows the right button (FR-004.2):
+        // "Request to Join" for a non-member, "Request sent" while a request is pending, "Manage members" for officers
+        boolean isAdmin = principal != null && principal.isAdmin();
+        boolean isMember = false;
+        boolean isOfficer = clubPermissions.canManage(match, principal); // the same check the member actions use (NFR-009-02)
+        boolean hasPendingRequest = false;
+        // A test user from @WithMockStudent has no database ID, so it counts as a non-member
+        Optional<Student> viewer = clubPermissions.studentOf(principal);
+        if (viewer.isPresent()) {
+            isMember = memberRepository.findByStudentAndClub(viewer.get(), match).isPresent();
+            hasPendingRequest = membershipRequestRepository
+                    .findByStudentAndClubAndStatus(viewer.get(), match, RequestStatus.PENDING).isPresent();
+        }
+        // The administrator can't join clubs, so isMember is true for them too: club.html then shows "Manage members"
+        // and hides "Request to Join" without a template change (FR-009-15)
+        model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("isMember", isMember || isAdmin);
+        model.addAttribute("isOfficer", isOfficer);
+        model.addAttribute("hasPendingRequest", hasPendingRequest);
         return "club"; // renders templates/club.html
+    }
+
+    /**
+     * Finds a club the signed-in user may see. Everyone sees an approved club; a pending or rejected club is only shown
+     * to its founder and the administrator, and is "not found" for everyone else, like a club that doesn't exist (FR-009-07).
+     *
+     * @param clubID    the club's database ID from the URL
+     * @param principal the signed-in user, may be null
+     * @return the club
+     */
+    private Club findVisibleClub(Long clubID, ClubHubPrincipal principal) {
+        Club club = clubRepository.findById(clubID)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Club not found"));
+        boolean isFounder = principal != null && principal.getStudentId() != null && club.getFounder() != null
+                && principal.getStudentId().equals(club.getFounder().getId());
+        if (club.getStatus() != ClubStatus.APPROVED && !isFounder && !(principal != null && principal.isAdmin())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Club not found");
+        }
+        return club;
     }
 
     // Copies a Club entity into the DTO, shared by the club page and ClubSearch
@@ -79,7 +127,7 @@ public class ClubController {
         }
         return new ClubResponse(club.getClubID(), club.getClubName(), club.getAreaOfInterest(),
                 club.getDescription(), club.getMeetingInfo(), club.getFacultyAdvisor(), club.getContactEmail(),
-                club.getSubmittedAt(), club.getStatus(), members);
+                club.getSubmittedAt(), club.getStatus(), members, club.getRejectionReason());
     }
 
     /**
@@ -137,12 +185,10 @@ public class ClubController {
     }
 
     // The Student behind the signed-in user, the only place a founder comes from, never a value the browser sends (NFR-002-01)
-    // SecurityConfig already turned signed-out visitors away, so this only fails if the profile is missing:
-    // HTTP 403 instead of saving a club without a founder
-    private Student signedInStudent(StudentPrincipal principal) {
-        return Optional.ofNullable(principal)
-                .map(StudentPrincipal::getStudentId)
-                .flatMap(studentRepository::findById)
+    // SecurityConfig already turned signed-out visitors and the administrator away (FR-009-15), so this only fails
+    // if the profile is missing: HTTP 403 instead of saving a club without a founder
+    private Student signedInStudent(ClubHubPrincipal principal) {
+        return clubPermissions.studentOf(principal)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "No profile for the signed-in student"));
     }
 
@@ -153,7 +199,7 @@ public class ClubController {
     }
 
     @GetMapping("/clubForm")
-    public String clubForm(@AuthenticationPrincipal StudentPrincipal principal, Model model) { // Spring passes in the signed-in student
+    public String clubForm(@AuthenticationPrincipal ClubHubPrincipal principal, Model model) { // Spring passes in the signed-in student
         addFounder(model, signedInStudent(principal));
         model.addAttribute("clubForm", new ClubForm());
         return "clubForm";
@@ -161,7 +207,7 @@ public class ClubController {
 
     @PostMapping("/clubForm")
     public String clubFormSubmit(@ModelAttribute ClubForm newForm, BindingResult result, // result holds form errors, must come right after the form
-            @AuthenticationPrincipal StudentPrincipal principal, Model model, RedirectAttributes redirectAttributes) {
+            @AuthenticationPrincipal ClubHubPrincipal principal, Model model, RedirectAttributes redirectAttributes) {
         Student founder = signedInStudent(principal);
         checkRegistration(newForm, result);
         // Any error (a value Spring couldn't convert, or a check in checkRegistration) -> show the form again with what they typed
@@ -180,7 +226,7 @@ public class ClubController {
 
     // My Club Requests, the clubs the signed-in student founded (FR-002-07)
     @GetMapping("/clubs/mine") // an exact path, so Spring picks this over /clubs/{clubID}
-    public String myClubs(@AuthenticationPrincipal StudentPrincipal principal, Model model) {
+    public String myClubs(@AuthenticationPrincipal ClubHubPrincipal principal, Model model) {
         List<Club> found = clubRepository.findByFounderIdOrderByClubIDDesc(signedInStudent(principal).getId()); // only their own (NFR-002-02)
         List<ClubResponse> clubs = new ArrayList<>();
         for (Club club : found) {
@@ -217,36 +263,24 @@ public class ClubController {
 
         return "clubs";
     }
-    private boolean isClubOfficer(Long clubID, Long studentID) {
-        Optional<Club> club = clubRepository.findById(clubID);
-        if (club.isEmpty()) {
-            return false;
-        }
-
-        Optional<Student> student = studentRepository.findById(studentID);
-        if (student.isEmpty()) {
-            return false;
-        }
-
-        Optional<Member> membership =
-            memberRepository.findByStudentAndClub(student.get(), club.get());
-        if (membership.isEmpty()) {
-            return false;
-        }
-        ClubRole role = membership.get().getRole();
-        return role != ClubRole.REGULARMEMBER;
+    // True if the signed-in user may manage this club: one of its officers, or the administrator (FR-009-12, FR-009-13)
+    // ClubPermissions holds the rule, shared with EventController (NFR-009-02). A club that doesn't exist can't be managed
+    private boolean canManageClub(Long clubID, ClubHubPrincipal principal) {
+        return clubRepository.findById(clubID)
+                .map(club -> clubPermissions.canManage(club, principal))
+                .orElse(false);
     }
     @GetMapping("/clubs/{clubID}/members")
     public String manageMembers(
         @PathVariable Long clubID,
-        @AuthenticationPrincipal StudentPrincipal principal,
+        @AuthenticationPrincipal ClubHubPrincipal principal,
         Model model) {
 
         if (principal == null) {
             return "redirect:/login";
         }
 
-        if (!isClubOfficer(clubID, principal.getStudentId())) {
+        if (!canManageClub(clubID, principal)) {
             throw new ResponseStatusException(
                 HttpStatus.FORBIDDEN, "You are not authorized to manage this club");
         }  
@@ -256,9 +290,16 @@ public class ClubController {
                 HttpStatus.NOT_FOUND, "Club not found"));
 
         List<Member> members = memberRepository.findByClub(club);
+        // Pending requests go on this page too, so officers handle members and requests in one place (FR-004.2)
+        List<MembershipRequest> requests =
+            membershipRequestRepository.findByClubAndStatus(club, RequestStatus.PENDING);
 
         model.addAttribute("club", club);
         model.addAttribute("members", members);
+        model.addAttribute("requests", requests);
+        // Only the administrator changes roles (FR-009-11), so the page can show the role control to them alone
+        model.addAttribute("isAdmin", principal.isAdmin());
+        model.addAttribute("roleOptions", ClubRole.values());
 
         return "clubMembers";
     }
@@ -266,19 +307,20 @@ public class ClubController {
     public String addMember(
         @PathVariable Long clubID,
         @RequestParam(required = false) String studentNumber,
-        @AuthenticationPrincipal StudentPrincipal principal,
+        @AuthenticationPrincipal ClubHubPrincipal principal,
         RedirectAttributes redirectAttributes) {
 
         if (principal == null) {
             return "redirect:/login";
         }
-        if (!isClubOfficer(clubID, principal.getStudentId())) {
+        if (!canManageClub(clubID, principal)) {
             throw new ResponseStatusException(
             HttpStatus.FORBIDDEN, "You are not authorized to manage this club");
         }
+        // Add errors use "addError", not "error", so clubMembers.html shows them next to the WSU ID field,
+        // and "studentNumber" sends back what the officer typed so it stays in the field (FR-004.2)
         if (studentNumber == null || studentNumber.isBlank()) {
-            redirectAttributes.addFlashAttribute("error", "Please enter a WSU ID.");
-            return "redirect:/clubs/" + clubID + "/manage";
+            return addMemberError(clubID, studentNumber, "Please enter a WSU ID.", redirectAttributes);
         }
         Club club = clubRepository.findById(clubID)
             .orElseThrow(() -> new ResponseStatusException(
@@ -288,29 +330,36 @@ public class ClubController {
             .orElse(null);
 
         if (student == null) {
-            redirectAttributes.addFlashAttribute("error", "No student found with that WSU ID.");
-            return "redirect:/clubs/" + clubID + "/manage";
+            return addMemberError(clubID, studentNumber, "No student found with that WSU ID.", redirectAttributes);
         }
         if (memberRepository.findByStudentAndClub(student, club).isPresent()) {
-            redirectAttributes.addFlashAttribute("error", "This student is already a member.");
-            return "redirect:/clubs/" + clubID + "/manage";
+            return addMemberError(clubID, studentNumber, "This student is already a member.", redirectAttributes);
         }
         club.addMember(student, ClubRole.REGULARMEMBER);
         clubRepository.save(club);
+        notificationService.memberAdded(club, student); // FR-005-05
         redirectAttributes.addFlashAttribute("success", "Member successfully added!");
-        return "redirect:/clubs/" + clubID + "/manage";
+        return "redirect:/clubs/" + clubID + "/members";
     }
+    // Sends the officer back to the member management page with the error under the WSU ID field
+    // and the WSU ID they typed still in it
+    private String addMemberError(Long clubID, String studentNumber, String message, RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("addError", message);
+        redirectAttributes.addFlashAttribute("studentNumber", studentNumber);
+        return "redirect:/clubs/" + clubID + "/members";
+    }
+
     @PostMapping("/clubs/{clubID}/manage/remove/{memberID}")
     public String removeMember(
         @PathVariable Long clubID,
         @PathVariable Long memberID,
-        @AuthenticationPrincipal StudentPrincipal principal,
+        @AuthenticationPrincipal ClubHubPrincipal principal,
         RedirectAttributes redirectAttributes) {
 
         if (principal == null) {
             return "redirect:/login";
         }
-        if (!isClubOfficer(clubID, principal.getStudentId())) {
+        if (!canManageClub(clubID, principal)) {
             throw new ResponseStatusException(
             HttpStatus.FORBIDDEN, "You are not authorized to manage this club");
         }
@@ -328,25 +377,27 @@ public class ClubController {
             HttpStatus.NOT_FOUND, "Member not found in this club");
         }
         memberRepository.delete(member);
+        notificationService.memberRemoved(member.getClub(), member.getStudent()); // FR-005-05
         redirectAttributes.addFlashAttribute("success", "Member successfully removed!");
-        return "redirect:/clubs/" + clubID + "/manage";
+        return "redirect:/clubs/" + clubID + "/members";
     }
     @PostMapping("/clubs/{clubID}/request")
     public String requestToJoin(
         @PathVariable Long clubID,
-        @AuthenticationPrincipal StudentPrincipal principal,
+        @AuthenticationPrincipal ClubHubPrincipal principal,
         RedirectAttributes redirectAttributes) {
 
         if (principal == null) {
             return "redirect:/login";
         }
+        // Only an approved club takes join requests, a pending or rejected one is "not found" (FR-009-09)
         Club club = clubRepository.findById(clubID)
+            .filter(found -> found.getStatus() == ClubStatus.APPROVED)
             .orElseThrow(() -> new ResponseStatusException(
             HttpStatus.NOT_FOUND, "Club not found"));
 
-        Student student = studentRepository.findById(principal.getStudentId())
-            .orElseThrow(() -> new ResponseStatusException(
-            HttpStatus.NOT_FOUND, "Student not found"));
+        // SecurityConfig refuses the administrator here (FR-009-15), so this is always a student
+        Student student = signedInStudent(principal);
 
         // Check whether the student is already a member
         if (memberRepository.findByStudentAndClub(student, club).isPresent()) {
@@ -365,6 +416,7 @@ public class ClubController {
         // Create and save the request
         MembershipRequest request = new MembershipRequest(student, club);
         membershipRequestRepository.save(request);
+        notificationService.joinRequested(club, student); // each officer of the club (FR-005-04)
         redirectAttributes.addFlashAttribute(
         "success", "Your membership request has been submitted!");
         return "redirect:/clubs/" + clubID;
@@ -372,13 +424,13 @@ public class ClubController {
     @GetMapping("/clubs/{clubID}/requests")
     public String viewMembershipRequests(
         @PathVariable Long clubID,
-        @AuthenticationPrincipal StudentPrincipal principal,
+        @AuthenticationPrincipal ClubHubPrincipal principal,
         Model model) {
 
         if (principal == null) {
             return "redirect:/login";
         }
-        if (!isClubOfficer(clubID, principal.getStudentId())) {
+        if (!canManageClub(clubID, principal)) {
             throw new ResponseStatusException(
             HttpStatus.FORBIDDEN,
             "You are not authorized to view membership requests");
@@ -400,13 +452,13 @@ public class ClubController {
     public String acceptRequest(
         @PathVariable Long clubID,
         @PathVariable Long requestID,
-        @AuthenticationPrincipal StudentPrincipal principal,
+        @AuthenticationPrincipal ClubHubPrincipal principal,
         RedirectAttributes redirectAttributes) {
 
         if (principal == null) {
             return "redirect:/login";
         }
-        if (!isClubOfficer(clubID, principal.getStudentId())) {
+        if (!canManageClub(clubID, principal)) {
             throw new ResponseStatusException(
             HttpStatus.FORBIDDEN,
             "You are not authorized to manage membership requests");
@@ -429,7 +481,7 @@ public class ClubController {
             redirectAttributes.addFlashAttribute(
             "error", "This request has already been processed.");
 
-            return "redirect:/clubs/" + clubID + "/requests";
+            return "redirect:/clubs/" + clubID + "/members"; // the member page lists the requests
         }
         // Make sure the student isn't already a member
         if (memberRepository.findByStudentAndClub(
@@ -440,22 +492,23 @@ public class ClubController {
         }
         request.accept();
         membershipRequestRepository.save(request);
+        notificationService.joinAccepted(club, request.getStudent()); // the student who asked (FR-005-04)
         redirectAttributes.addFlashAttribute(
         "success", "Membership request accepted!");
-        return "redirect:/clubs/" + clubID + "/requests";
+        return "redirect:/clubs/" + clubID + "/members"; // the member page lists the requests
     }
     @PostMapping("/clubs/{clubID}/requests/{requestID}/reject")
     public String rejectRequest(
         @PathVariable Long clubID,
         @PathVariable Long requestID,
-        @AuthenticationPrincipal StudentPrincipal principal,
+        @AuthenticationPrincipal ClubHubPrincipal principal,
         RedirectAttributes redirectAttributes) {
 
         if (principal == null) {
             return "redirect:/login";
         }
 
-        if (!isClubOfficer(clubID, principal.getStudentId())) {
+        if (!canManageClub(clubID, principal)) {
             throw new ResponseStatusException(
             HttpStatus.FORBIDDEN,
             "You are not authorized to manage membership requests");
@@ -474,15 +527,16 @@ public class ClubController {
             redirectAttributes.addFlashAttribute(
             "error", "This request has already been processed.");
 
-            return "redirect:/clubs/" + clubID + "/requests";
+            return "redirect:/clubs/" + clubID + "/members"; // the member page lists the requests
         }
 
         request.reject();
         membershipRequestRepository.save(request);
+        notificationService.joinRejected(request.getClub(), request.getStudent()); // the student who asked (FR-005-04)
 
         redirectAttributes.addFlashAttribute(
         "success", "Membership request rejected.");
 
-        return "redirect:/clubs/" + clubID + "/requests";
+        return "redirect:/clubs/" + clubID + "/members"; // the member page lists the requests
     }
 }

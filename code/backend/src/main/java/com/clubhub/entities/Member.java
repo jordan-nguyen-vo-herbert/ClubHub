@@ -54,4 +54,9 @@ public class Member {
     public ClubRole getRole() {
         return this.role;
     }
+
+    // The administrator assigns roles, AdminController keeps the one-President rule (FR-009-11)
+    public void changeRole(ClubRole role) {
+        this.role = role;
+    }
 }

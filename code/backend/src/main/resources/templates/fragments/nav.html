@@ -11,18 +11,29 @@
         <nav>
             <a th:href="@{/}">Home</a>
             <a th:href="@{/clubs/search}">Search clubs</a>
-            <a th:href="@{/clubForm}">Register a club</a>
+            <!--/* Signed-out visitors still see it (it leads to sign-in), but the administrator is refused there (FR-009-15) */-->
+            <a sec:authorize="!hasRole('ADMIN')" th:href="@{/clubForm}">Register a club</a>
             <!--/* Signed out only: creating a profile while signed in would make a second account (FR-006-01) */-->
             <a sec:authorize="isAnonymous()" th:href="@{/studentForm}">Create a student profile</a>
-            <a sec:authorize="isAuthenticated()" th:href="@{/profile}">My student profile</a>
+            <!--/* Pages that need a student profile, so only students see them (FR-009-15) */-->
+            <a sec:authorize="hasRole('STUDENT')" th:href="@{/profile}">My student profile</a>
             <!--/* The clubs this student registered and their status (FR-002-07) */-->
-            <a sec:authorize="isAuthenticated()" th:href="@{/clubs/mine}">My Club Requests</a>
+            <a sec:authorize="hasRole('STUDENT')" th:href="@{/clubs/mine}">My Club Requests</a>
+            <!--/* Feedback form (FR-008.2) */-->
+            <a sec:authorize="hasRole('STUDENT')" th:href="@{/feedback}">Send feedback</a>
+            <!--/* In-app notifications, with the unread count from UnreadNotificationsAdvice as a badge (FR-005-09) */-->
+            <a sec:authorize="hasRole('STUDENT')" th:href="@{/notifications}">Notifications<span class="nav-badge"
+                  th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"
+                  th:text="${unreadNotificationCount}">2</span></a>
+            <!--/* The administrator's pages (FR-009.2) */-->
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/clubs}">Review clubs</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/feedback}">Feedback inbox</a>
         </nav>
         <!--/* Sign-in state on the right (FR-010-11, FR-006-08) */-->
         <div class="site-user">
             <!--/* Signed out: a link to the sign-in page */-->
             <a sec:authorize="isAnonymous()" th:href="@{/login}">Sign in</a>
-            <!--/* Signed in: the student's first name and a sign-out button */-->
+            <!--/* Signed in: the first name ("Administrator" for the admin) and a sign-out button */-->
             <th:block sec:authorize="isAuthenticated()">
                 <span>Signed in as <strong sec:authentication="principal.firstName">Butch</strong></span>
                 <!--/* Sign-out must be a POST, th:action adds the CSRF token, then SecurityConfig sends the browser home (FR-010-08) */-->

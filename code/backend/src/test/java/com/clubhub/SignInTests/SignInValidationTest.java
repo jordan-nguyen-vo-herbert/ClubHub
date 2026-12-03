@@ -339,7 +339,8 @@ public class SignInValidationTest {
     public void signInPageShowsItsFieldsButtonAndLinks() throws Exception {
         String page = page("/login", null);
 
-        assertThat(inputTag(page, "email")).contains("type=\"email\"");
+        // A text field, not type="email", so the administrator can sign in with "admin" (FR-009.2)
+        assertThat(inputTag(page, "email")).contains("type=\"text\"");
         assertThat(inputTag(page, "password")).contains("type=\"password\"");
         assertThat(page).containsPattern("<button[^>]*type=\"submit\"[^>]*>Sign in</button>");
         String content = page.substring(page.indexOf("</header>"));

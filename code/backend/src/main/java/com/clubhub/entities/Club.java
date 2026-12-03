@@ -47,6 +47,11 @@ public class Club {
     @Enumerated(EnumType.STRING)
     private ClubStatus status = ClubStatus.PENDING;
     private Date dateApproved; // null until approved
+    // The administrator's reason for rejecting the registration, shown to the founder on My Club Requests (FR-009-05)
+    @Column(length = 500) // matches AdminController.MAX_REASON_LENGTH, default is only 255
+    private String rejectionReason;
+    // When the administrator approved or rejected the registration, null while it's pending (FR-009-04, FR-009-05)
+    private Instant reviewedAt;
     // mappedBy: the Member side owns the link (Member.club), cascade saves new members when the club is saved
     @OneToMany(mappedBy = "club", cascade = CascadeType.ALL)
     private List<Member> members = new ArrayList<>();
@@ -93,10 +98,30 @@ public class Club {
         members.add(new Member(student, this, role));
     }
 
-    // Approves the application and records when
+    // Approves the application and records when (FR-009-04)
+    // AdminController only calls this for a pending club (FR-009-06)
     public void approve() {
         this.status = ClubStatus.APPROVED;
         this.dateApproved = new Date();
+        this.reviewedAt = Instant.now();
+        this.rejectionReason = null;
+    }
+
+    /**
+     * Rejects the application with the administrator's reason, saved for the founder (FR-009-05).
+     * AdminController only calls this for a pending club, with a checked reason (FR-009-06).
+     *
+     * @param reason why the registration was rejected, 1 to 500 characters
+     */
+    public void reject(String reason) {
+        this.status = ClubStatus.REJECTED;
+        this.rejectionReason = reason;
+        this.reviewedAt = Instant.now();
+    }
+
+    // True while the registration waits for the administrator, the only time it can be approved or rejected
+    public boolean isPending() {
+        return this.status == ClubStatus.PENDING;
     }
 
     public Long getClubID() {
@@ -143,6 +168,16 @@ public class Club {
     // Returns null if the club hasn't been approved yet
     public String getDateApproved() {
         return this.dateApproved == null ? null : this.dateApproved.toString();
+    }
+
+    // Returns null unless the registration was rejected
+    public String getRejectionReason() {
+        return this.rejectionReason;
+    }
+
+    // Returns null while the registration is pending
+    public Instant getReviewedAt() {
+        return this.reviewedAt;
     }
 
     public List<Member> getMembers() {

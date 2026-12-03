@@ -2,15 +2,15 @@ package com.clubhub.controller;
 
 import com.clubhub.dto.EventForm;
 import com.clubhub.entities.Club;
-import com.clubhub.entities.ClubRole;
 import com.clubhub.entities.Event;
 import com.clubhub.entities.Member;
 import com.clubhub.entities.Student;
 import com.clubhub.repository.ClubRepository;
 import com.clubhub.repository.EventRepository;
 import com.clubhub.repository.MemberRepository;
-import com.clubhub.repository.StudentRepository;
-import com.clubhub.security.StudentPrincipal;
+import com.clubhub.security.ClubHubPrincipal;
+import com.clubhub.security.ClubPermissions;
+import com.clubhub.service.NotificationService;
 import com.clubhub.dto.AttendanceEntryRequest;
 import com.clubhub.dto.AttendanceResponse;
 import com.clubhub.entities.Attendance;
@@ -21,7 +21,6 @@ import jakarta.validation.Valid;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -41,22 +40,27 @@ public class EventController {
 
     private final EventRepository eventRepository;
     private final ClubRepository clubRepository;
-    private final StudentRepository studentRepository;
     private final MemberRepository memberRepository;
     private final AttendanceRepository attendanceRepository;
+    // The one officer-or-administrator check, shared with ClubController (NFR-009-02)
+    private final ClubPermissions clubPermissions;
+    // In-app notifications for the club's members (FR-005-01)
+    private final NotificationService notificationService;
 
     public EventController(
             EventRepository eventRepository,
             ClubRepository clubRepository,
-            StudentRepository studentRepository,
             MemberRepository memberRepository,
-            AttendanceRepository attendanceRepository) {
+            AttendanceRepository attendanceRepository,
+            ClubPermissions clubPermissions,
+            NotificationService notificationService) {
 
         this.eventRepository = eventRepository;
         this.clubRepository = clubRepository;
-        this.studentRepository = studentRepository;
         this.memberRepository = memberRepository;
         this.attendanceRepository = attendanceRepository;
+        this.clubPermissions = clubPermissions;
+        this.notificationService = notificationService;
     }
 
     @PostMapping("/clubs/{clubID}/events")
@@ -64,7 +68,7 @@ public class EventController {
             @PathVariable Long clubID,
             @Valid @ModelAttribute EventForm form,
             BindingResult bindingResult,
-            @AuthenticationPrincipal StudentPrincipal principal) {
+            @AuthenticationPrincipal ClubHubPrincipal principal) {
 
         // 1. Check submitted form data
         if (bindingResult.hasErrors()) {
@@ -77,11 +81,12 @@ public class EventController {
             return ResponseEntity.badRequest().body(errors);
         }
 
-        // 2. Find the signed-in student
-        Student student = studentRepository.findById(principal.getStudentId())
+        // 2. Find the signed-in student, an event needs one as its creator
+        // SecurityConfig refuses the administrator here (FR-009-15), so this only fails if the profile is missing
+        Student student = clubPermissions.studentOf(principal)
                 .orElseThrow(() ->
                     new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Student not found"
+                        HttpStatus.FORBIDDEN, "No profile for the signed-in student"
                     )
                 );
 
@@ -93,18 +98,8 @@ public class EventController {
                     )
                 );
 
-        // 4. Check that the student is an officer of this club
-        Optional<Member> membership =
-                memberRepository.findByStudentAndClub(student, club);
-
-        if (membership.isEmpty()
-                || membership.get().getRole() == ClubRole.REGULARMEMBER) {
-
-            throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Only club officers can create events"
-            );
-        }
+        // 4. Check that the student is an officer of this club (FR-009-12)
+        clubPermissions.requireManager(club, principal, "Only club officers can create events");
 
         // 5. Create the Event object
         Event event = new Event();
@@ -122,7 +117,10 @@ public class EventController {
         // 6. Save the event in PostgreSQL
         Event savedEvent = eventRepository.save(event);
 
-        // 7. Return the generated event ID
+        // 7. Notify every member of the club, the officer who created it too (FR-005-01, #67)
+        notificationService.eventCreated(club, savedEvent);
+
+        // 8. Return the generated event ID
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(savedEvent.getEventID());
     }
@@ -171,16 +169,7 @@ public class EventController {
     public ResponseEntity<?> getAttendance(
             @PathVariable Long clubID,
             @PathVariable Long eventID,
-            @AuthenticationPrincipal StudentPrincipal principal) {
-
-    // Find the signed-in student
-        Student officer = studentRepository.findById(
-            principal.getStudentId()
-        ).orElseThrow(() ->
-            new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Student not found"
-            )
-        );
+            @AuthenticationPrincipal ClubHubPrincipal principal) {
 
     // Find the club
         Club club = clubRepository.findById(clubID)
@@ -191,7 +180,7 @@ public class EventController {
             );
 
     // Check officer permissions
-        checkOfficerPermission(officer, club);
+        checkOfficerPermission(club, principal);
 
     // Find the event
         Event event = eventRepository.findById(eventID)
@@ -250,18 +239,9 @@ public class EventController {
         @PathVariable Long clubID,
         @PathVariable Long eventID,
         @Valid @RequestBody List<@Valid AttendanceEntryRequest> requests,
-        @AuthenticationPrincipal StudentPrincipal principal) {
+        @AuthenticationPrincipal ClubHubPrincipal principal) {
 
-    // 1. Find the signed-in student
-        Student officer = studentRepository.findById(
-            principal.getStudentId()
-        ).orElseThrow(() ->
-            new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Student not found"
-            )
-        );
-
-    // 2. Find the club
+    // 1. Find the club
         Club club = clubRepository.findById(clubID)
             .orElseThrow(() ->
                 new ResponseStatusException(
@@ -269,8 +249,8 @@ public class EventController {
             )
         );
 
-    // 3. Check officer permissions
-        checkOfficerPermission(officer, club);
+    // 2. Check officer permissions, before anything else is read
+        checkOfficerPermission(club, principal);
 
     // 4. Find the event
         Event event = eventRepository.findById(eventID)

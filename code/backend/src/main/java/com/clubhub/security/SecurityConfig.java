@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -28,6 +29,11 @@ public class SecurityConfig {
     // Home, sign-in, create a profile (GET and POST), the stylesheet, and error pages like the 404
     private static final String[] PUBLIC_PAGES = {"/", "/login", "/studentForm", "/styles.css", "/error"};
 
+    // Actions that need a student profile, so the administrator gets a clear 403 instead of an error (FR-009-15):
+    // register a club, My Club Requests, request to join, My student profile, send feedback and notifications (NFR-005-04)
+    private static final String[] STUDENT_ONLY_PAGES = {"/clubForm", "/clubs/mine", "/clubs/*/request", "/profile", "/feedback",
+            "/notifications", "/notifications/**"};
+
     // Spring's standard failure handling: redirect to /login?error and remember the error for the page
     private final SimpleUrlAuthenticationFailureHandler toErrorPage = new SimpleUrlAuthenticationFailureHandler("/login?error");
 
@@ -41,7 +47,12 @@ public class SecurityConfig {
             // Rules are checked top to bottom and the first match wins, so anyRequest() has to stay last
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(PUBLIC_PAGES).permitAll()
-                .anyRequest().authenticated() // every other page needs a signed-in student
+                // The administrator's pages and actions, refused for students with 403 (NFR-009-01)
+                .requestMatchers("/admin/**").hasRole("ADMIN")
+                // Need a student profile, refused for the administrator with 403 (FR-009-15)
+                .requestMatchers(STUDENT_ONLY_PAGES).hasRole("STUDENT")
+                .requestMatchers(HttpMethod.POST, "/clubs/*/events").hasRole("STUDENT") // an event needs a student as its creator
+                .anyRequest().authenticated() // every other page needs a signed-in student or the administrator
             )
             // Sign-in form: POST /login with the fields "email" and "password" (fixed names in design.md)
             .formLogin(form -> form

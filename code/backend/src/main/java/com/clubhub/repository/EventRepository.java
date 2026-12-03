@@ -1,6 +1,9 @@
 package com.clubhub.repository;
 
+import com.clubhub.entities.Club;
 import com.clubhub.entities.Event;
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import com.clubhub.entities.Club;
 import org.springframework.data.jpa.repository.JpaRepository;

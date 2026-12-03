@@ -11,6 +11,13 @@ server:
     session:
       tracking-modes: cookie
 
+# The administrator account, created or updated at every startup by AdminAccountSetup (FR-009-01)
+# 1234 is only for team members' machines: a deployed server must set CLUBHUB_ADMIN_PASSWORD (NFR-009-03)
+clubhub:
+  admin:
+    username: admin
+    password: ${CLUBHUB_ADMIN_PASSWORD:1234}
+
 ---
 # LOCAL DEVELOPMENT: PostgreSQL in Docker
 spring:

@@ -15,6 +15,7 @@ import com.clubhub.dto.AttendanceEntryRequest;
 import com.clubhub.dto.AttendanceResponse;
 import com.clubhub.entities.Attendance;
 import com.clubhub.repository.AttendanceRepository;
+import com.clubhub.dto.EventResponse;
 
 import jakarta.validation.Valid;
 
@@ -124,6 +125,30 @@ public class EventController {
         // 7. Return the generated event ID
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(savedEvent.getEventID());
+    }
+    @GetMapping("/clubs/{clubID}/events")
+    @Transactional(readOnly = true)
+    public ResponseEntity<?> getClubEvents(
+            @PathVariable Long clubID) {
+
+        // 1. Find the club
+        Club club = clubRepository.findById(clubID)
+            .orElseThrow(() ->
+                new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Club not found"
+                )
+            );
+        // 2. Retrieve events from the database
+        List<Event> events =
+            eventRepository.findByClubOrderByEventDateAscEventTimeAsc(club);
+
+        // 3. Convert Event entities into EventResponse DTOs
+        List<EventResponse> response = events.stream()
+            .map(EventResponse::from)
+            .toList();
+
+        // 4. Return the response
+        return ResponseEntity.ok(response);
     }
     private void checkOfficerPermission(
         Student student, Club club) {

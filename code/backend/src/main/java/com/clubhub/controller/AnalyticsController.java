@@ -2,14 +2,10 @@ package com.clubhub.controller;
 
 import com.clubhub.dto.AnalyticsResponse;
 import com.clubhub.entities.Club;
-import com.clubhub.entities.ClubRole;
-import com.clubhub.entities.Member;
-import com.clubhub.entities.Student;
 import com.clubhub.repository.ClubRepository;
-import com.clubhub.repository.MemberRepository;
-import com.clubhub.repository.StudentRepository;
-import com.clubhub.security.StudentPrincipal;
 import com.clubhub.service.AnalyticsService;
+import com.clubhub.security.ClubHubPrincipal;
+import com.clubhub.security.ClubPermissions;
 
 import java.util.Optional;
 
@@ -20,63 +16,50 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
+@RequestMapping("/api")
 public class AnalyticsController {
 
     private final AnalyticsService analyticsService;
     private final ClubRepository clubRepository;
-    private final StudentRepository studentRepository;
-    private final MemberRepository memberRepository;
+    private final ClubPermissions clubPermissions;
 
     public AnalyticsController(
             AnalyticsService analyticsService,
             ClubRepository clubRepository,
-            StudentRepository studentRepository,
-            MemberRepository memberRepository) {
+            ClubPermissions clubPermissions) {
 
         this.analyticsService = analyticsService;
         this.clubRepository = clubRepository;
-        this.studentRepository = studentRepository;
-        this.memberRepository = memberRepository;
+        this.clubPermissions = clubPermissions;
     }
 
+    /**
+     * Retrieves analytics for a specific club.
+     *
+     * Only club officers and administrators are allowed to access
+     * the analytics for that club.
+     */
     @GetMapping("/clubs/{clubID}/analytics")
     public ResponseEntity<AnalyticsResponse> getClubAnalytics(
             @PathVariable Long clubID,
-            @AuthenticationPrincipal StudentPrincipal principal) {
+            @AuthenticationPrincipal ClubHubPrincipal principal) {
 
-        // 1. Find the signed-in student
-        Student student = studentRepository.findById(
-                principal.getStudentId()
-        ).orElseThrow(() ->
-                new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Student not found"
-                )
+        // Find the requested club.
+        // Return 404 if the club does not exist.
+        Club club = clubRepository.findById(clubID)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Club not found"));
+
+        // Check whether the current user is allowed to manage this club.
+        // This permits officers and administrators, but rejects regular members.
+        clubPermissions.requireManager(
+                club, 
+                principal,
+                "You must be a club officer or administrator to view analytics"
         );
 
-        // 2. Find the club
-        Club club = clubRepository.findById(clubID)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND, "Club not found"
-                        )
-                );
-
-        // 3. Check officer permissions
-        Optional<Member> membership =
-                memberRepository.findByStudentAndClub(student, club);
-
-        if (membership.isEmpty()
-                || membership.get().getRole() == ClubRole.REGULARMEMBER) {
-
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Only club officers can view analytics"
-            );
-        }
-
-        // 4. Retrieve analytics
-        AnalyticsResponse response =
-                analyticsService.getClubAnalytics(clubID);
+        // Retrieve the analytics after the permission check succeeds.
+        AnalyticsResponse response = analyticsService.getClubAnalytics(clubID);
 
         return ResponseEntity.ok(response);
     }

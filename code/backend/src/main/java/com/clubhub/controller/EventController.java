@@ -127,27 +127,24 @@ public class EventController {
     @GetMapping("/clubs/{clubID}/events")
     @Transactional(readOnly = true)
     public ResponseEntity<?> getClubEvents(
-            @PathVariable Long clubID) {
+            @PathVariable Long clubID,
+            @AuthenticationPrincipal ClubHubPrincipal principal) {
 
-        // 1. Find the club
         Club club = clubRepository.findById(clubID)
-            .orElseThrow(() ->
-                new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Club not found"
-                )
-            );
-        // 2. Retrieve events from the database
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Club not found"));
+
+        clubPermissions.requireViewer(club, principal);
+
         List<Event> events =
             eventRepository.findByClubOrderByEventDateAscEventTimeAsc(club);
 
-        // 3. Convert Event entities into EventResponse DTOs
         List<EventResponse> response = events.stream()
             .map(EventResponse::from)
             .toList();
 
-        // 4. Return the response
         return ResponseEntity.ok(response);
-    }
+}
 
     @GetMapping("/clubs/{clubID}/events/{eventID}/attendance")
     @Transactional(readOnly = true)

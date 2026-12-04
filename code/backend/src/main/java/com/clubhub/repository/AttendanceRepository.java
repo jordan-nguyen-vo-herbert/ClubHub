@@ -20,7 +20,8 @@ public interface AttendanceRepository
     Optional<Attendance> findByEventAndStudent_Id(
             Event event, Long studentId);
     
-    // Restored for AdminController club deletion
+    //Deleting a club deletes the attendance on its events first
+    // Spring writes the delete from the method name, the caller runs it in a transaction
     void deleteByEventIn(List<Event> events);
         
     // Count students who actually attended events belonging to this club

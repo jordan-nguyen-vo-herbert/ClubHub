@@ -17,6 +17,8 @@
             <a sec:authorize="isAnonymous()" th:href="@{/studentForm}">Create a student profile</a>
             <!--/* Pages that need a student profile, so only students see them (FR-009-15) */-->
             <a sec:authorize="hasRole('STUDENT')" th:href="@{/profile}">My student profile</a>
+            <!--/* Every club this student belongs to, with their role and upcoming events (FR-011-01) */-->
+            <a sec:authorize="hasRole('STUDENT')" th:href="@{/my-clubs}">My Clubs</a>
             <!--/* The clubs this student registered and their status (FR-002-07) */-->
             <a sec:authorize="hasRole('STUDENT')" th:href="@{/clubs/mine}">My Club Requests</a>
             <!--/* Feedback form (FR-008.2) */-->

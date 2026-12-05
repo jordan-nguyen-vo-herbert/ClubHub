@@ -30,9 +30,10 @@ public class SecurityConfig {
     private static final String[] PUBLIC_PAGES = {"/", "/login", "/studentForm", "/styles.css", "/error"};
 
     // Actions that need a student profile, so the administrator gets a clear 403 instead of an error (FR-009-15):
-    // register a club, My Club Requests, request to join, My student profile, send feedback and notifications (NFR-005-04)
+    // register a club, My Club Requests, request to join, My student profile, send feedback, notifications (NFR-005-04),
+    // and My Clubs with leaving a club and handing over the presidency (NFR-011-04)
     private static final String[] STUDENT_ONLY_PAGES = {"/clubForm", "/clubs/mine", "/clubs/*/request", "/profile", "/feedback",
-            "/notifications", "/notifications/**"};
+            "/notifications", "/notifications/**", "/my-clubs", "/clubs/*/leave", "/clubs/*/transfer"};
 
     // Spring's standard failure handling: redirect to /login?error and remember the error for the page
     private final SimpleUrlAuthenticationFailureHandler toErrorPage = new SimpleUrlAuthenticationFailureHandler("/login?error");

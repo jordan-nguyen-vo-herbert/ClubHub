@@ -81,7 +81,7 @@ Issue numbers refer to the GitHub issues, which hold the full user stories and G
 - All code is merged by Oct 29, and the report, retrospective, slides and video are submitted by Nov 5
 
 ## Phase 3: Roles, Feedback, Events and Analytics (Sprint 3, dates set at Sprint 3 planning)
-**Goal:** Finish the remaining four features in dependency order: roles and feedback first, then events, then analytics. This completes a club management system with its administrative side for the final demo.
+**Goal:** Finish the remaining five features in dependency order: roles and feedback first, then events, then analytics and My Clubs. This completes a club management system with its administrative side for the final demo.
 
 **Features:**
 - **FR-009 User Roles and Permissions** (#14), needs FR-010
@@ -97,6 +97,9 @@ Issue numbers refer to the GitHub issues, which hold the full user stories and G
 - **FR-007 Analytics Dashboard** (#13), needs FR-004 and FR-005
   - FR-007.1 Back End: Analytics (#69)
   - FR-007.2 Front End: Analytics dashboard (#70)
+- **FR-011 My Clubs** (#TBD), needs FR-004, FR-005.1 and FR-009
+  - FR-011.1 Back End: My Clubs, leaving and presidency transfer (#TBD)
+  - FR-011.2 Front End: My Clubs page (#TBD)
 
 **Completion Criteria:**
 - An administrator can approve or reject a pending club, and the student sees the outcome on My Club Requests
@@ -104,5 +107,6 @@ Issue numbers refer to the GitHub issues, which hold the full user stories and G
 - Signed-in users can submit feedback
 - An officer can create an event, an invalid date is rejected, and every club member gets an email
 - The dashboard shows member, non-member and total attendance and membership numbers, with a message when there isn't enough data
+- A student sees each approved club they belong to as a tile with their role and upcoming events, can leave a club, and a President can hand the presidency to another member by WSU ID
 - The remaining Sprint 1 scenarios, which wait on club approval, are met
 - Each feature has a spec folder and passing tests, merged through reviewed pull requests

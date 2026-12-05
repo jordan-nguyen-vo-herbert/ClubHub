@@ -60,6 +60,9 @@ Each requirement below matches the Kanban board, split into its back-end and fro
 - **FR-010 User Authentication** (Sprint 2)
   - FR-010.1 Back End: Sign-in
   - FR-010.2 Front End: Sign-in page
+- **FR-011 My Clubs** (Sprint 3)
+  - FR-011.1 Back End: My Clubs, leaving and presidency transfer
+  - FR-011.2 Front End: My Clubs page
 - **DB-1 Data: PostgreSQL** (Sprint 2)
 
 The board also tracks the spec documents (SDD-1 to SDD-5) and automated tests (TEST-001 to TEST-012) for these requirements.
@@ -68,4 +71,4 @@ The board also tracks the spec documents (SDD-1 to SDD-5) and automated tests (T
 - **Real WSU single sign-on:** students sign in with a password stored in ClubHub instead of their WSU account.
 - **Other universities:** ClubHub serves WSU only. Support for more universities is a possible future expansion.
 - **A mobile layout:** ClubHub is designed for desktop browsers.
-- **Ideas from the Sept 20 brainstorm that never became requirements:** event reminders, "suggested for you" events, RSVPs, officer transitions and club deactivation.
+- **Ideas from the Sept 20 brainstorm that never became requirements:** event reminders, "suggested for you" events, RSVPs, officer transitions other than handing over the presidency (FR-011) and club deactivation.

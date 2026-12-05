@@ -3,6 +3,7 @@ package com.clubhub.security;
 import java.util.Optional;
 
 import com.clubhub.entities.Club;
+import com.clubhub.entities.ClubStatus;
 import com.clubhub.entities.Student;
 import com.clubhub.repository.MemberRepository;
 import com.clubhub.repository.StudentRepository;
@@ -66,6 +67,48 @@ public class ClubPermissions {
     public void requireManager(Club club, ClubHubPrincipal principal, String message) {
         if (!canManage(club, principal)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, message);
+        }
+    }
+
+    /**
+    * Checks whether a user is allowed to view a club.
+    *
+    * Approved clubs are visible to everyone.
+    * Pending and rejected clubs are only visible to their founder
+    * and administrators.
+    */
+    public boolean canView(Club club, ClubHubPrincipal principal) {
+
+        // Approved clubs are publicly visible.
+        if (club.getStatus() == ClubStatus.APPROVED) {
+            return true;
+        }
+
+        // Pending/rejected clubs require a signed-in founder or admin.
+        if (principal == null) {
+            return false;
+        }
+
+        // Administrators can view clubs regardless of their status.
+        if (principal.isAdmin()) {
+            return true;
+        }
+
+        // Check whether the signed-in student is the club's founder.
+        return principal.getStudentId() != null
+            && club.getFounder() != null
+            && principal.getStudentId().equals(club.getFounder().getId());
+    }
+
+    /**
+    * Requires the user to have permission to view a club.
+    *
+    * Returns 404 rather than 403 so unauthorized users cannot determine
+    * whether a pending or rejected club exists.
+    */
+    public void requireViewer(Club club, ClubHubPrincipal principal) {
+        if (!canView(club, principal)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Club not found");
         }
     }
 }

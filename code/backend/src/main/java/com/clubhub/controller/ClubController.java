@@ -108,12 +108,10 @@ public class ClubController {
      */
     private Club findVisibleClub(Long clubID, ClubHubPrincipal principal) {
         Club club = clubRepository.findById(clubID)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Club not found"));
-        boolean isFounder = principal != null && principal.getStudentId() != null && club.getFounder() != null
-                && principal.getStudentId().equals(club.getFounder().getId());
-        if (club.getStatus() != ClubStatus.APPROVED && !isFounder && !(principal != null && principal.isAdmin())) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Club not found");
-        }
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Club not found"));
+        clubPermissions.requireViewer(club, principal);
+
         return club;
     }
 

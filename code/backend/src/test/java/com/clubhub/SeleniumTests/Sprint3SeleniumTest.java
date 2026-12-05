@@ -197,14 +197,32 @@ public class Sprint3SeleniumTest {
 
         signIn(adminUsername, adminPassword);
         open("/admin/clubs");
-        driver.findElement(By.id("club-" + club.getClubID())).findElement(By.xpath(".//button[text()='Reject']")).click();
+        driver.findElement(By.id("club-" + club.getClubID()))
+            .findElement(By.xpath(".//button[text()='Reject']")).click();
 
-        WebElement card = wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("club-" + club.getClubID())));
-        assertThat(card.findElement(By.cssSelector(".error")).getText()).isEqualTo("Enter a reason for rejecting this club.");
-        assertThat(card.findElement(By.cssSelector(".status-badge")).getText()).isEqualTo("Pending");
+        By errorLocator = By.cssSelector(
+            "#club-" + club.getClubID() + " .error"
+        );
 
-        card.findElement(By.name("reason")).sendKeys(reason);
-        card.findElement(By.xpath(".//button[text()='Reject']")).click();
+        String errorMessage = wait.until(
+            ExpectedConditions.visibilityOfElementLocated(errorLocator)
+        ).getText();
+
+        assertThat(errorMessage)
+            .isEqualTo("Enter a reason for rejecting this club.");
+
+        WebElement updatedCard = wait.until(
+            ExpectedConditions.visibilityOfElementLocated(
+                By.id("club-" + club.getClubID())
+            )
+        );
+
+        assertThat(updatedCard.findElement(By.cssSelector(".status-badge")).getText())
+            .isEqualTo("Pending");
+
+        updatedCard.findElement(By.name("reason")).sendKeys(reason);
+
+        updatedCard.findElement(By.xpath(".//button[text()='Reject']")).click();
 
         assertThat(successMessage()).isEqualTo("Rejected " + club.getClubName() + ".");
         assertThat(driver.findElement(By.id("club-" + club.getClubID())).getText()).contains("Reason: " + reason);

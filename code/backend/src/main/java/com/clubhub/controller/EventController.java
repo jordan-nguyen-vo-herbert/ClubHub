@@ -15,6 +15,7 @@ import com.clubhub.dto.AttendanceEntryRequest;
 import com.clubhub.dto.AttendanceResponse;
 import com.clubhub.entities.Attendance;
 import com.clubhub.repository.AttendanceRepository;
+import com.clubhub.dto.EventResponse;
 
 import jakarta.validation.Valid;
 
@@ -123,10 +124,27 @@ public class EventController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(savedEvent.getEventID());
     }
-    // Officers of the club, or the administrator, may view and record attendance (FR-009-12, FR-009-13)
-    private void checkOfficerPermission(Club club, ClubHubPrincipal principal) {
-        clubPermissions.requireManager(club, principal, "Only club officers can manage attendance");
-    }
+    @GetMapping("/clubs/{clubID}/events")
+    @Transactional(readOnly = true)
+    public ResponseEntity<?> getClubEvents(
+            @PathVariable Long clubID,
+            @AuthenticationPrincipal ClubHubPrincipal principal) {
+
+        Club club = clubRepository.findById(clubID)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Club not found"));
+
+        clubPermissions.requireViewer(club, principal);
+
+        List<Event> events =
+            eventRepository.findByClubOrderByEventDateAscEventTimeAsc(club);
+
+        List<EventResponse> response = events.stream()
+            .map(EventResponse::from)
+            .toList();
+
+        return ResponseEntity.ok(response);
+}
 
     @GetMapping("/clubs/{clubID}/events/{eventID}/attendance")
     @Transactional(readOnly = true)
@@ -144,7 +162,11 @@ public class EventController {
             );
 
     // Check officer permissions
-        checkOfficerPermission(club, principal);
+        clubPermissions.requireManager(
+            club,
+            principal,
+            "Only club officers or administrators can manage attendance"
+        );
 
     // Find the event
         Event event = eventRepository.findById(eventID)
@@ -214,7 +236,11 @@ public class EventController {
         );
 
     // 2. Check officer permissions, before anything else is read
-        checkOfficerPermission(club, principal);
+        clubPermissions.requireManager(
+            club,
+            principal,
+            "Only club officers or administrators can manage attendance"
+        );
 
     // 4. Find the event
         Event event = eventRepository.findById(eventID)

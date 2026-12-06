@@ -3,22 +3,27 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Search Clubs - ClubHub</title>
     <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
     <header th:replace="~{fragments/nav :: header}"></header>
+    <!--/* Search clubs, "02 · Search clubs" in the Figma design. ${clubs} is missing until the user searches */-->
     <section>
-        <h1>Search Clubs</h1>
+        <div class="page-header">
+            <div>
+                <h1>Search Clubs</h1>
+                <p>Every approved club at WSU. Search by name or keyword, or narrow it down by area.</p>
+            </div>
+        </div>
 
-        <form th:action="@{/clubs/search/filter}" method="get">
-
+        <form class="card search-form" th:action="@{/clubs/search/filter}" method="get">
             <div>
                 <label for="keyword">Keyword</label>
                 <input type="text" id="keyword" name="keyword"
                        th:value="${param.keyword}" />
             </div>
-
             <div>
                 <label for="area">Area of interest</label>
                 <select id="area" name="area">
@@ -31,25 +36,37 @@
                     </option>
                 </select>
             </div>
-
             <button type="submit">Search Clubs</button>
         </form>
 
         <div th:if="${clubs != null}">
-            <h2>Results</h2>
-
-            <p th:if="${#lists.isEmpty(clubs)}">No results found</p>
-
-            <ul th:unless="${#lists.isEmpty(clubs)}">
+            <div class="results-header">
+                <h2>Results</h2>
+                <p th:unless="${#lists.isEmpty(clubs)}"
+                   th:text="${#lists.size(clubs) == 1} ? '1 club' : ${#lists.size(clubs)} + ' clubs'">6 clubs</p>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(clubs)}">
+                <p>No results found</p>
+                <p>Try a different keyword, or pick "All Areas".</p>
+            </div>
+            <ul class="club-grid" th:unless="${#lists.isEmpty(clubs)}">
                 <li th:each="club : ${clubs}">
-                    <a th:href="@{/clubs/{id}(id=${club.clubID})}"
-                       th:text="${club.clubName}">Club Name</a>
-                    - <span th:text="${club.areaOfInterest.area}">Area</span>
+                    <article class="club-card">
+                        <div class="club-card-top">
+                            <span class="monogram" aria-hidden="true"
+                                  th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</span>
+                            <span class="tag" th:text="${club.areaOfInterest.area}">Area</span>
+                        </div>
+                        <h2><a th:href="@{/clubs/{id}(id=${club.clubID})}"
+                               th:text="${club.clubName}">Club Name</a></h2>
+                        <p class="description" th:text="${club.description}">Description</p>
+                        <span class="meta"
+                              th:text="${#lists.size(club.members) == 1} ? '1 member' : ${#lists.size(club.members)} + ' members'">24 members</span>
+                        <a class="view-link" th:href="@{/clubs/{id}(id=${club.clubID})}">View club &rarr;</a>
+                    </article>
                 </li>
             </ul>
         </div>
-
-        <a th:href="@{/}">Back to home</a>
     </section>
 </body>
 </html>

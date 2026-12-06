@@ -3,22 +3,26 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Notifications - ClubHub</title>
     <link rel="stylesheet" href="/styles.css" />
 </head>
-<body class="wide">
+<body>
     <header th:replace="~{fragments/nav :: header}"></header>
     <!--/* A student's in-app notifications (FR-005.2). The back end is NotificationController.
          Model: ${notifications} (NotificationResponse list, newest first) and ${unreadCount}
          URLs and names are fixed in specs/features/notifications/design.md */-->
     <section>
-        <h1>Notifications</h1>
-        <p class="hint" th:text="${unreadCount == 1} ? '1 unread' : ${unreadCount} + ' unread'">2 unread</p>
-
-        <!--/* Only worth showing while something is unread (FR-005-08) */-->
-        <form th:if="${unreadCount > 0}" class="notifications-actions" th:action="@{/notifications/read-all}" method="post">
-            <button type="submit" class="small secondary">Mark all as read</button>
-        </form>
+        <div class="page-header">
+            <div>
+                <h1>Notifications</h1>
+                <p class="hint" th:text="${unreadCount == 1} ? '1 unread' : ${unreadCount} + ' unread'">2 unread</p>
+            </div>
+            <!--/* Only worth showing while something is unread (FR-005-08) */-->
+            <form th:if="${unreadCount > 0}" class="notifications-actions" th:action="@{/notifications/read-all}" method="post">
+                <button type="submit" class="small secondary">Mark all as read</button>
+            </form>
+        </div>
 
         <p class="empty-state" th:if="${#lists.isEmpty(notifications)}">No notifications yet.</p>
 
@@ -32,7 +36,7 @@
             <p th:text="${note.message}">New event in Chess Club: Game Night on Dec 15, 2026 at 6:00 PM, CUE 203.</p>
             <!--/* "Open" marks it read and goes to its page; one without a page can still be marked read */-->
             <form th:if="${note.link != null or !note.read}" th:action="@{/notifications/{id}/read(id=${note.id})}" method="post">
-                <button type="submit" class="small" th:classappend="${note.link == null} ? 'secondary'"
+                <button type="submit" class="small secondary"
                         th:text="${note.link != null} ? 'Open' : 'Mark as read'">Open</button>
             </form>
         </article>

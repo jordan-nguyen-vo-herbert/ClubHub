@@ -3,6 +3,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>My Club Requests - ClubHub</title>
     <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -11,8 +12,13 @@
     <!--/* My Club Requests (FR-002.8). Keep the model attribute and links: they are fixed in
          specs/features/club-registration/design.md */-->
     <section>
-        <h1>My Club Requests</h1>
-        <p class="hint">Clubs you registered, newest first. An administrator reviews each new club.</p>
+        <div class="page-header">
+            <div>
+                <h1>My Club Requests</h1>
+                <p class="hint">Clubs you registered, newest first. An administrator reviews each new club.</p>
+            </div>
+            <a class="button-link" th:unless="${#lists.isEmpty(clubs)}" th:href="@{/clubForm}">Register a club</a>
+        </div>
         <!--/* Empty state: no clubs registered yet (FR-002-07) */-->
         <div class="empty-state" th:if="${#lists.isEmpty(clubs)}">
             <p>No club requests yet.</p>
@@ -23,7 +29,9 @@
         <ul class="request-list" th:unless="${#lists.isEmpty(clubs)}">
             <li class="request request-detail" th:each="club : ${clubs}">
                 <div class="request-row">
-                    <div>
+                    <span class="monogram" aria-hidden="true"
+                          th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</span>
+                    <div class="request-text">
                         <a class="request-name" th:href="@{/clubs/{id}(id=${club.clubID})}" th:text="${club.clubName}">Club Name</a>
                         <span class="request-area" th:text="${club.areaOfInterest.area}">Area</span>
                     </div>

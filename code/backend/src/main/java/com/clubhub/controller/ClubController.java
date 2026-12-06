@@ -2,6 +2,8 @@ package com.clubhub.controller;
 
 import com.clubhub.dto.ClubForm;
 import com.clubhub.dto.ClubResponse;
+import com.clubhub.dto.JoinRequestResponse;
+import com.clubhub.dto.JoinedClubResponse;
 import com.clubhub.dto.MemberResponse;
 import com.clubhub.entities.AreaOfInterest;
 import com.clubhub.entities.Club;
@@ -20,6 +22,7 @@ import com.clubhub.entities.MembershipRequest;
 import com.clubhub.entities.RequestStatus;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
@@ -232,6 +235,33 @@ public class ClubController {
         }
         model.addAttribute("clubs", clubs); // available in the template as ${clubs}
         return "myClubs"; // renders templates/myClubs.html, a plain page that Daniel styles in FR-002.8
+    }
+
+    /**
+     * My clubs: every club the signed-in student belongs to, with their role and a way to manage the ones
+     * they're an officer of, plus the join requests still waiting for an officer.
+     * My Club Requests (/clubs/mine) is different: it lists the clubs the student registered.
+     */
+    @GetMapping("/clubs/joined")
+    public String joinedClubs(@AuthenticationPrincipal ClubHubPrincipal principal, Model model) {
+        Student student = signedInStudent(principal);
+        List<JoinedClubResponse> memberships = new ArrayList<>();
+        for (Member member : memberRepository.findByStudent(student)) {
+            Club club = member.getClub();
+            memberships.add(new JoinedClubResponse(club.getClubID(), club.getClubName(), club.getAreaOfInterest(),
+                    club.getStatus(), member.getRole(), member.getRole().isOfficer()));
+        }
+        memberships.sort(Comparator.comparing(JoinedClubResponse::clubName, String.CASE_INSENSITIVE_ORDER));
+        List<JoinRequestResponse> pendingRequests = new ArrayList<>();
+        for (MembershipRequest request : membershipRequestRepository
+                .findByStudentAndStatusOrderByRequestDateDesc(student, RequestStatus.PENDING)) {
+            Club club = request.getClub();
+            pendingRequests.add(new JoinRequestResponse(club.getClubID(), club.getClubName(), club.getAreaOfInterest(),
+                    request.getRequestDate()));
+        }
+        model.addAttribute("memberships", memberships);
+        model.addAttribute("pendingRequests", pendingRequests);
+        return "joinedClubs";
     }
 
     // FR: ClubSearch, lets students search for clubs by name or area of interest

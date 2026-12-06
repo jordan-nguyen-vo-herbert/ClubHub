@@ -3,16 +3,21 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Feedback - ClubHub</title>
     <link rel="stylesheet" href="/styles.css" />
 </head>
-<body class="wide">
+<body>
     <header th:replace="~{fragments/nav :: header}"></header>
     <!--/* The administrator's feedback inbox (FR-009.2), from the Figma design. The back end is AdminController.feedbackList.
          Model: ${feedback}, a FeedbackResponse list, newest first (FR-009-14) */-->
     <section>
-        <h1>Feedback</h1>
-        <p class="hint">Everything students sent through Send Feedback, newest first.</p>
+        <div class="page-header">
+            <div>
+                <h1>Feedback</h1>
+                <p class="hint">Everything students sent through Send Feedback, newest first.</p>
+            </div>
+        </div>
 
         <p class="empty-state" th:if="${#lists.isEmpty(feedback)}">No feedback yet.</p>
 
@@ -23,10 +28,15 @@
                       th:text="${#temporals.format(item.submittedAt, 'MMM d, yyyy, h:mm a')}">Dec 1, 2026, 9:14 PM</span>
             </div>
             <p class="feedback-message" th:text="${item.message}">The Request to Join button does nothing on the Chess Club page.</p>
-            <p class="meta">
-                From <span th:text="${item.senderName}">Daniel Diyali</span>
-                &middot; <a th:href="'mailto:' + ${item.senderEmail}" th:text="${item.senderEmail}">daniel.diyali@wsu.edu</a>
-            </p>
+            <div class="review-top">
+                <p class="meta feedback-sender">
+                    <span class="avatar" aria-hidden="true" th:text="${#strings.substring(item.senderName, 0, 1)}">D</span>
+                    From <span th:text="${item.senderName}">Daniel Diyali</span>
+                    &middot; <a th:href="'mailto:' + ${item.senderEmail}" th:text="${item.senderEmail}">daniel.diyali@wsu.edu</a>
+                </p>
+                <!--/* Opens the admin's email app, ClubHub doesn't send replies itself */-->
+                <a class="button-link small secondary" th:href="'mailto:' + ${item.senderEmail}">Reply by email</a>
+            </div>
         </article>
     </section>
 </body>

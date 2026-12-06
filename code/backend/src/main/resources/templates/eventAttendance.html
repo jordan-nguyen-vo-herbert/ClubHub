@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--/* The CSRF token for the script below, which sends JSON and so can't use a hidden form field */-->
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+    <title>Take Attendance - ClubHub</title>
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="narrow">
+    <header th:replace="~{fragments/nav :: header}"></header>
+    <!--/* Taking attendance for one event (FR-005, feeds the analytics in FR-007). The back end is ClubPagesController.checkIn.
+         Model: ${club}, ${event} (EventResponse), ${attendance} (AttendanceResponse list), ${guests} (GuestAttendance list),
+         ${alreadyRecorded}, and after a guest form ${guestAdded} or ${guestError} (with ${guestNumber})
+         Saving sends every member to PUT /clubs/{id}/events/{eventID}/attendance (EventController), which needs all of them */-->
+    <section>
+        <p class="breadcrumb">
+            <a th:href="@{/clubs/{id}(id=${club.clubID})}" th:text="${club.clubName}">Chess Club</a> &rsaquo;
+            <a th:href="@{/clubs/{id}/calendar(id=${club.clubID})}">Events</a> &rsaquo; Attendance
+        </p>
+        <div class="page-header">
+            <div>
+                <h1 th:text="${event.title}">Spring Tournament</h1>
+                <p class="hint"
+                   th:text="${#temporals.format(event.eventDate, 'EEE, MMM d, yyyy')} + ' · ' + ${#temporals.format(event.eventTime, 'h:mm a')} + ' · ' + ${event.location}">Sat, Apr 18, 2027 · 6:00 PM · CUE 203</p>
+            </div>
+        </div>
+
+        <div class="success" role="status" th:if="${param.saved}">Attendance saved.</div>
+        <p class="alert" role="alert" id="attendance-error" hidden>Attendance couldn't be saved. Please try again.</p>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(attendance)}">
+            <p>This club has no members yet.</p>
+        </div>
+
+        <form id="attendance-form" class="card" th:unless="${#lists.isEmpty(attendance)}"
+              th:attr="data-url=@{/clubs/{id}/events/{eventID}/attendance(id=${club.clubID}, eventID=${event.eventID})}">
+            <h2>Who came?</h2>
+            <p class="hint" th:text="${alreadyRecorded} ? 'Attendance was recorded before. Change any box and save again.' : 'Tick everyone who was there, then save.'">Tick everyone who was there, then save.</p>
+            <ul class="check-list">
+                <li th:each="row : ${attendance}">
+                    <label>
+                        <input type="checkbox" name="attended" th:value="${row.studentId}" th:checked="${row.attended}" />
+                        <span class="avatar" aria-hidden="true"
+                              th:text="${#strings.substring(row.firstName, 0, 1)} + ${#strings.substring(row.lastName, 0, 1)}">FL</span>
+                        <span th:text="${row.firstName} + ' ' + ${row.lastName}">First Last</span>
+                    </label>
+                </li>
+            </ul>
+            <div class="form-actions">
+                <p><span id="present-count">0</span> of <span th:text="${#lists.size(attendance)}">0</span> present</p>
+                <button type="submit">Save attendance</button>
+            </div>
+        </form>
+
+        <!--/* Guests are students outside the club. They're saved straight away by ClubPagesController.addGuest,
+             separately from the member checkboxes, and count as non-member attendance on the analytics page */-->
+        <div class="card section-gap" id="guests">
+            <h2>Guests</h2>
+            <p class="hint">Someone came who isn't in the club? Add them by WSU ID. They need a ClubHub profile.</p>
+            <div class="success" role="status" th:if="${guestAdded}" th:text="${guestAdded}">Guest added.</div>
+            <ul class="check-list" th:unless="${#lists.isEmpty(guests)}">
+                <li th:each="guest : ${guests}" class="guest-row">
+                    <span class="avatar" aria-hidden="true"
+                          th:text="${#strings.substring(guest.firstName, 0, 1)} + ${#strings.substring(guest.lastName, 0, 1)}">FL</span>
+                    <span class="guest-name">
+                        <strong th:text="${guest.firstName} + ' ' + ${guest.lastName}">First Last</strong>
+                        <span class="meta" th:text="'WSU ID ' + ${guest.studentNumber}">WSU ID 011111111</span>
+                    </span>
+                    <span class="tag">Guest</span>
+                    <form method="post"
+                          th:action="@{/clubs/{id}/events/{eventID}/guests/{studentId}/remove(id=${club.clubID}, eventID=${event.eventID}, studentId=${guest.studentId})}">
+                        <button type="submit" class="small secondary">Remove</button>
+                    </form>
+                </li>
+            </ul>
+            <form class="guest-form" method="post"
+                  th:action="@{/clubs/{id}/events/{eventID}/guests(id=${club.clubID}, eventID=${event.eventID})}">
+                <div>
+                    <label for="guestNumber">WSU ID</label>
+                    <input type="text" id="guestNumber" name="studentNumber" th:value="${guestNumber}"
+                           placeholder="e.g. 011111111" />
+                    <p class="error" th:if="${guestError}" th:text="${guestError}">No student found with that WSU ID.</p>
+                </div>
+                <button type="submit">Add guest</button>
+            </form>
+        </div>
+    </section>
+    <!--/* Sends a present/absent entry for every member, since the attendance endpoint refuses a partial list */-->
+    <script>
+        (function () {
+            var form = document.getElementById("attendance-form");
+            if (!form) {
+                return;
+            }
+            var boxes = form.querySelectorAll('input[name="attended"]');
+            var count = document.getElementById("present-count");
+            var updateCount = function () {
+                count.textContent = form.querySelectorAll('input[name="attended"]:checked').length;
+            };
+            boxes.forEach(function (box) { box.addEventListener("change", updateCount); });
+            updateCount();
+
+            form.addEventListener("submit", function (submitEvent) {
+                submitEvent.preventDefault();
+                var entries = Array.prototype.map.call(boxes, function (box) {
+                    return { studentId: Number(box.value), attended: box.checked };
+                });
+                var headers = { "Content-Type": "application/json", "Accept": "application/json" };
+                headers[document.querySelector('meta[name="_csrf_header"]').content] =
+                    document.querySelector('meta[name="_csrf"]').content;
+                fetch(form.getAttribute("data-url"), { method: "PUT", headers: headers, body: JSON.stringify(entries) })
+                    .then(function (response) {
+                        if (response.ok) {
+                            window.location.href = window.location.pathname + "?saved=1";
+                        } else {
+                            document.getElementById("attendance-error").hidden = false;
+                        }
+                    })
+                    .catch(function () {
+                        document.getElementById("attendance-error").hidden = false;
+                    });
+            });
+        })();
+    </script>
+</body>
+</html>

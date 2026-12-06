@@ -16,6 +16,9 @@ public interface MemberRepository extends CrudRepository<Member, Long> {
     Optional<Member> findByStudentAndClub(Student student, Club club);
     // Retrieve all members of a particular club
     List<Member> findByClub(Club club);
+
+    // Every club a student belongs to, for the My clubs page
+    List<Member> findByStudent(Student student);
     // Count memberships belonging to a club
     @Query("""
         SELECT COUNT(m)

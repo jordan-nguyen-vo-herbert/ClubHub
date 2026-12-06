@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Clubs - ClubHub</title>
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+    <header th:replace="~{fragments/nav :: header}"></header>
+    <!--/* My clubs, "17 · My clubs" in the Figma design. The back end is ClubController.joinedClubs.
+         Model: ${memberships} (JoinedClubResponse list, by club name) and ${pendingRequests} (JoinRequestResponse list)
+         My Club Requests (/clubs/mine) is the clubs the student registered; this page is the clubs they belong to */-->
+    <section>
+        <div class="page-header">
+            <div>
+                <h1>My Clubs</h1>
+                <p class="hint">Clubs you belong to. Officers can manage members from here.</p>
+            </div>
+            <a class="button-link secondary" th:href="@{/clubs/search}">Find more clubs</a>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(memberships)}">
+            <p>You haven't joined any clubs yet.</p>
+            <a class="button-link" th:href="@{/clubs/search}">Search clubs</a>
+        </div>
+
+        <ul class="request-list" th:unless="${#lists.isEmpty(memberships)}">
+            <li class="request" th:each="club : ${memberships}" th:id="'membership-' + ${club.clubID}">
+                <div class="request-main">
+                    <span class="monogram" aria-hidden="true"
+                          th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</span>
+                    <div>
+                        <a class="request-name" th:href="@{/clubs/{id}(id=${club.clubID})}" th:text="${club.clubName}">Chess Club</a>
+                        <span class="request-area" th:text="${club.areaOfInterest.area}">Gaming</span>
+                    </div>
+                </div>
+                <span class="tag" th:text="${club.role.role}">President</span>
+                <!--/* A founder's club can still be pending or rejected, so its status shows until it's approved */-->
+                <span class="status-badge" th:unless="${club.status.name() == 'APPROVED'}"
+                      th:classappend="${'status-' + #strings.toLowerCase(club.status.name())}"
+                      th:text="${club.status.status}">Pending</span>
+                <!--/* Officers go straight to member management, everyone else to the club page */-->
+                <a class="button-link small" th:if="${club.canManage}"
+                   th:href="@{/clubs/{id}/members(id=${club.clubID})}">Manage</a>
+                <a class="button-link small secondary" th:unless="${club.canManage}"
+                   th:href="@{/clubs/{id}(id=${club.clubID})}">View club</a>
+            </li>
+        </ul>
+
+        <!--/* Requests to join that no officer has answered yet (FR-004-04) */-->
+        <th:block th:unless="${#lists.isEmpty(pendingRequests)}">
+            <h2 class="list-title section-gap">Waiting for an officer</h2>
+            <ul class="request-list">
+                <li class="request" th:each="request : ${pendingRequests}">
+                    <div class="request-main">
+                        <span class="monogram" aria-hidden="true"
+                              th:text="${#strings.toUpperCase(#strings.substring(request.clubName, 0, 1))}">B</span>
+                        <div>
+                            <a class="request-name" th:href="@{/clubs/{id}(id=${request.clubID})}" th:text="${request.clubName}">Board Game Society</a>
+                            <span class="request-area">
+                                <span th:text="${request.areaOfInterest.area}">Gaming</span>
+                                &middot; requested <span th:text="${#dates.format(request.requestDate, 'MMM d, yyyy')}">Dec 3, 2026</span>
+                            </span>
+                        </div>
+                    </div>
+                    <span class="status-badge status-pending">Request sent</span>
+                </li>
+            </ul>
+        </th:block>
+    </section>
+</body>
+</html>

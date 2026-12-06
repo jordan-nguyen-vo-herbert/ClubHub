@@ -1545,3 +1545,8 @@ button.danger:hover {
 .details div {
     margin: 0;
 }
+
+/* Space above a second list on the same page, like "Waiting for an officer" on My clubs */
+.section-gap {
+    margin-top: 40px;
+}

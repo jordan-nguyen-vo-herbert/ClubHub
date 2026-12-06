@@ -21,26 +21,27 @@
         <div class="card">
             <!--/* th:object binds the form to ${studentForm}, each *{field} must match a field in StudentForm.java */-->
             <form th:action="@{/studentForm}" th:object="${studentForm}" method="post">
+                <p class="hint">Fields marked <span class="required-mark">*</span> are required.</p>
                 <p class="form-section">About you</p>
                 <div class="form-row">
                     <div>
-                        <label for="firstName">First name</label>
+                        <label for="firstName">First name <span class="required-mark" aria-hidden="true">*</span></label>
                         <input type="text" th:field="*{firstName}" required />
                     </div>
                     <div>
-                        <label for="lastName">Last name</label>
+                        <label for="lastName">Last name <span class="required-mark" aria-hidden="true">*</span></label>
                         <input type="text" th:field="*{lastName}" required />
                     </div>
                 </div>
                 <div class="form-row">
                     <div>
-                        <label for="studentNumber">WSU ID</label>
+                        <label for="studentNumber">WSU ID <span class="required-mark" aria-hidden="true">*</span></label>
                         <input type="text" th:field="*{studentNumber}" required />
                         <!--/* Only rendered when the controller rejects the value (duplicate WSU ID) */-->
                         <p class="error" th:if="${#fields.hasErrors('studentNumber')}" th:errors="*{studentNumber}">WSU ID error</p>
                     </div>
                     <div>
-                        <label for="email">Email</label>
+                        <label for="email">Email <span class="required-mark" aria-hidden="true">*</span></label>
                         <input type="email" th:field="*{email}" placeholder="first.last@wsu.edu" required />
                         <!--/* Only rendered when the controller rejects the email (not @wsu.edu, or already has a profile) */-->
                         <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Email error</p>
@@ -69,7 +70,7 @@
                 </div>
                 <p class="form-section">Sign-in</p>
                 <div>
-                    <label for="password">Password</label>
+                    <label for="password">Password <span class="required-mark" aria-hidden="true">*</span></label>
                     <input type="password" th:field="*{password}" required />
                 </div>
                 <div class="form-actions">

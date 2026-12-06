@@ -52,6 +52,8 @@
             </div>
         </div>
 
+        <nav th:replace="~{fragments/clubTabs :: tabs(${club.clubID}, 'overview', ${isOfficer})}"></nav>
+
         <div class="layout-aside">
             <div class="stack">
                 <div class="card">
@@ -60,7 +62,10 @@
                 </div>
                 <!--/* Filled in by the script below from GET /clubs/{id}/events (Tirth's endpoint, #66) */-->
                 <div class="card">
-                    <h2>Upcoming events</h2>
+                    <div class="card-title-row">
+                        <h2>Upcoming events</h2>
+                        <a class="small-link" th:href="@{/clubs/{id}/calendar(id=${club.clubID})}">See calendar</a>
+                    </div>
                     <ul class="event-list" id="club-events" th:attr="data-events-url=@{/clubs/{id}/events(id=${club.clubID})}">
                         <li class="meta">Loading events...</li>
                     </ul>

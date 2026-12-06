@@ -26,6 +26,8 @@
             </div>
         </div>
 
+        <nav th:replace="~{fragments/clubTabs :: tabs(${club.clubID}, 'members', true)}"></nav>
+
         <!--/* Result of the last add, remove, accept or reject */-->
         <div class="success" role="status" th:if="${success}" th:text="${success}">Member successfully added!</div>
         <p class="alert" role="alert" th:if="${error}" th:text="${error}">This request has already been processed.</p>

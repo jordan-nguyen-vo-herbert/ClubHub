@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${club.clubName} + ' Events - ClubHub'">Club Events - ClubHub</title>
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+    <header th:replace="~{fragments/nav :: header}"></header>
+    <!--/* Events calendar (FR-005.3, #68), "12 · Club events" in the Figma design. The back end is ClubPagesController.calendar.
+         Model: ${club}, ${month} (first day of the month shown), ${previousMonth}/${nextMonth} (yyyy-MM),
+         ${weeks} (CalendarDay lists), ${upcoming} (EventResponse list), ${canManage}, ${canAddEvents}
+         The form sends to POST /clubs/{id}/events (EventController), the same endpoint the API uses */-->
+    <section>
+        <p class="breadcrumb"><a th:href="@{/clubs/{id}(id=${club.clubID})}" th:text="${club.clubName}">Chess Club</a> &rsaquo; Events</p>
+        <div class="page-header">
+            <div>
+                <h1 th:text="${club.clubName}">Chess Club</h1>
+            </div>
+        </div>
+        <nav th:replace="~{fragments/clubTabs :: tabs(${club.clubID}, 'events', ${canManage})}"></nav>
+
+        <!--/* Shown once after the form adds an event, the script sends the browser back here with ?added */-->
+        <div class="success" role="status" th:if="${param.added}">Event added. Every club member got a notification.</div>
+
+        <div class="layout-aside">
+            <div class="card calendar-card">
+                <div class="calendar-header">
+                    <h2 th:text="${#temporals.format(month, 'MMMM yyyy')}">April 2027</h2>
+                    <div class="row-actions">
+                        <a class="button-link small secondary" th:href="@{/clubs/{id}/calendar(id=${club.clubID})}">Today</a>
+                        <a class="button-link small secondary" aria-label="Previous month"
+                           th:href="@{/clubs/{id}/calendar(id=${club.clubID}, month=${previousMonth})}">&lsaquo;</a>
+                        <a class="button-link small secondary" aria-label="Next month"
+                           th:href="@{/clubs/{id}/calendar(id=${club.clubID}, month=${nextMonth})}">&rsaquo;</a>
+                    </div>
+                </div>
+                <table class="calendar">
+                    <thead>
+                        <tr>
+                            <th scope="col">Sun</th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th>
+                            <th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="week : ${weeks}">
+                            <td th:each="day : ${week}"
+                                th:classappend="${(day.inMonth ? '' : 'outside') + (day.today ? ' today' : '')}"
+                                th:attr="data-date=${day.date}">
+                                <span class="day-number" th:text="${day.date.dayOfMonth}">18</span>
+                                <th:block th:each="event : ${day.events}">
+                                    <!--/* Officers click an event to take attendance, which works for past events too */-->
+                                    <a class="calendar-event" th:if="${canManage}"
+                                       th:href="@{/clubs/{id}/events/{eventID}/check-in(id=${club.clubID}, eventID=${event.eventID})}"
+                                       th:title="${event.title} + ' · ' + ${#temporals.format(event.eventTime, 'h:mm a')} + ' · ' + ${event.location} + ' · Take attendance'"
+                                       th:text="${event.title}">Spring Tournament</a>
+                                    <span class="calendar-event" th:unless="${canManage}"
+                                          th:title="${event.title} + ' · ' + ${#temporals.format(event.eventTime, 'h:mm a')} + ' · ' + ${event.location}"
+                                          th:text="${event.title}">Spring Tournament</span>
+                                </th:block>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="hint calendar-hint" th:if="${canManage}">Click an event to take attendance.</p>
+            </div>
+
+            <div class="stack">
+                <div class="card">
+                    <h2>Next up</h2>
+                    <p class="meta" th:if="${#lists.isEmpty(upcoming)}">No upcoming events.</p>
+                    <ul class="event-list" th:unless="${#lists.isEmpty(upcoming)}">
+                        <li th:each="event : ${upcoming}">
+                            <span class="date-tile">
+                                <small th:text="${#temporals.format(event.eventDate, 'MMM')}">Apr</small>
+                                <strong th:text="${event.eventDate.dayOfMonth}">18</strong>
+                            </span>
+                            <span>
+                                <strong th:text="${event.title}">Spring Tournament</strong>
+                                <span class="meta"
+                                      th:text="${#temporals.format(event.eventTime, 'h:mm a')} + ' · ' + ${event.location}">6:00 PM · CUE 203</span>
+                                <a th:if="${canManage}" class="small-link"
+                                   th:href="@{/clubs/{id}/events/{eventID}/check-in(id=${club.clubID}, eventID=${event.eventID})}">Take attendance</a>
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+                <!--/* Officers only: the student creating it is saved as the event's creator, so the administrator can't (FR-009-15) */-->
+                <div class="card" th:if="${canAddEvents}">
+                    <h2>Add an event</h2>
+                    <p class="hint">Every member gets a notification when you add one.</p>
+                    <form id="event-form" th:action="@{/clubs/{id}/events(id=${club.clubID})}" method="post"
+                          th:attr="data-calendar-url=@{/clubs/{id}/calendar(id=${club.clubID})}">
+                        <p class="alert" role="alert" id="event-form-error" hidden>The event couldn't be saved. Please try again.</p>
+                        <div>
+                            <label for="title">Title <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input type="text" id="title" name="title" maxlength="100" required />
+                            <p class="error" data-error-for="title" hidden></p>
+                        </div>
+                        <div class="form-row">
+                            <div>
+                                <label for="eventDate">Date <span class="required-mark" aria-hidden="true">*</span></label>
+                                <input type="date" id="eventDate" name="eventDate" required />
+                                <p class="error" data-error-for="eventDate" hidden></p>
+                            </div>
+                            <div>
+                                <label for="eventTime">Time <span class="required-mark" aria-hidden="true">*</span></label>
+                                <input type="time" id="eventTime" name="eventTime" required />
+                                <p class="error" data-error-for="eventTime" hidden></p>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="location">Location <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input type="text" id="location" name="location" maxlength="100" required />
+                            <p class="error" data-error-for="location" hidden></p>
+                        </div>
+                        <div>
+                            <label for="description">Description</label>
+                            <textarea id="description" name="description" rows="3" maxlength="1000"></textarea>
+                            <p class="error" data-error-for="description" hidden></p>
+                        </div>
+                        <button type="submit" class="full-width">Add event</button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <!--/* Sends the form to the events endpoint and shows its field errors in place, so officers never see raw JSON */-->
+    <script>
+        (function () {
+            var form = document.getElementById("event-form");
+            if (!form) {
+                return;
+            }
+            var generalError = document.getElementById("event-form-error");
+            form.addEventListener("submit", function (submitEvent) {
+                submitEvent.preventDefault();
+                generalError.hidden = true;
+                form.querySelectorAll("[data-error-for]").forEach(function (p) {
+                    p.hidden = true;
+                    p.textContent = "";
+                });
+                fetch(form.action, {
+                    method: "POST",
+                    headers: { "Accept": "application/json" },
+                    body: new URLSearchParams(new FormData(form))
+                }).then(function (response) {
+                    if (response.status === 201) {
+                        var month = form.elements.eventDate.value.slice(0, 7);
+                        window.location.href = form.getAttribute("data-calendar-url") + "?month=" + month + "&added=1";
+                        return;
+                    }
+                    if (response.status === 400) {
+                        return response.json().then(function (errors) {
+                            Object.keys(errors).forEach(function (field) {
+                                var p = form.querySelector('[data-error-for="' + field + '"]');
+                                if (p) {
+                                    p.textContent = errors[field];
+                                    p.hidden = false;
+                                }
+                            });
+                        });
+                    }
+                    generalError.hidden = false;
+                }).catch(function () {
+                    generalError.hidden = false;
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

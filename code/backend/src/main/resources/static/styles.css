@@ -1550,3 +1550,293 @@ button.danger:hover {
 .section-gap {
     margin-top: 40px;
 }
+
+/* Tabs between a club's pages (fragments/clubTabs.html) */
+.club-tabs {
+    margin-bottom: 24px;
+}
+
+.card-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.card-title-row h2 {
+    margin: 0;
+}
+
+.small-link {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Events calendar (clubEvents.html) */
+.calendar-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.calendar-header h2 {
+    margin: 0;
+}
+
+.calendar {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.calendar th {
+    padding: 10px 12px;
+    background-color: var(--subtle);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.calendar td {
+    height: 96px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    vertical-align: top;
+}
+
+.calendar td.outside {
+    background-color: var(--canvas);
+    color: var(--line-strong);
+}
+
+.calendar td.today {
+    background-color: var(--crimson-50);
+}
+
+.calendar td.today .day-number {
+    color: var(--crimson);
+    font-weight: 700;
+}
+
+.day-number {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.calendar-event {
+    display: block;
+    overflow: hidden;
+    margin-bottom: 4px;
+    padding: 3px 6px;
+    border-radius: var(--radius);
+    background-color: var(--crimson);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.calendar td.outside .calendar-event {
+    background-color: var(--crimson-100);
+    color: var(--crimson-dark);
+}
+
+/* Taking attendance (eventAttendance.html) */
+.check-list {
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.check-list li + li {
+    border-top: 1px solid var(--line);
+}
+
+.check-list label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 0;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.check-list input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--crimson);
+}
+
+/* Analytics dashboard (clubAnalytics.html) */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.stat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.stat-value {
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 2.25rem;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.stat-note {
+    color: var(--muted);
+    font-size: 0.8125rem;
+}
+
+.bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    height: 240px;
+    margin: 20px 0 24px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+}
+
+.bar {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    max-width: 56px;
+    height: 100%;
+}
+
+.bar-fill {
+    width: 100%;
+    min-height: 2px;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background-color: var(--crimson);
+}
+
+.bar-value {
+    margin-bottom: 4px;
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.bar-label {
+    position: absolute;
+    bottom: -24px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.data-table th {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.data-table td {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+}
+
+@media (max-width: 960px) {
+    .stat-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .calendar td {
+        height: 72px;
+    }
+}
+
+/* Officers can click a calendar event to take attendance */
+a.calendar-event {
+    text-decoration: none;
+}
+
+a.calendar-event:hover,
+a.calendar-event:focus-visible {
+    background-color: var(--crimson-dark);
+    color: #fff;
+}
+
+.calendar-hint {
+    margin: 12px 0 0;
+}
+
+/* Guests on the attendance page (eventAttendance.html) */
+.guest-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+}
+
+.guest-name {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.guest-row form {
+    margin: 0;
+}
+
+.guest-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.guest-form > div {
+    flex: 1;
+}
+
+.guest-form input {
+    margin-bottom: 0;
+}

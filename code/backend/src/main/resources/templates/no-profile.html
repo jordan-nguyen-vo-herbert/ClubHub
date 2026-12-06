@@ -3,17 +3,18 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>No Profile - ClubHub</title>
     <link rel="stylesheet" href="/styles.css" />
 </head>
-<body>
-    <section>
+<body class="narrow">
+    <section class="message-page">
         <h1>No Student Profile</h1>
         <p>You have not created a student profile yet.</p>
-        <ul>
-            <li><a th:href="@{/studentForm}">Create a student profile</a></li>
-            <li><a th:href="@{/}">Back to home</a></li>
-        </ul>
+        <div class="button-row">
+            <a class="button-link" th:href="@{/studentForm}">Create a student profile</a>
+            <a class="button-link secondary" th:href="@{/}">Back to home</a>
+        </div>
     </section>
 </body>
 </html>

@@ -3,13 +3,22 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Register Club - ClubHub</title>
     <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
     <header th:replace="~{fragments/nav :: header}"></header>
+    <!--/* Register a club, "04 · Register a club" in the Figma design */-->
     <section>
-        <h1>Register a Club</h1>
+        <div class="page-header">
+            <div>
+                <h1>Register a Club</h1>
+                <p>Tell us about your club. An administrator reviews every new club before it shows up in search.</p>
+            </div>
+        </div>
+        <div class="layout-aside">
+        <div class="card">
         <p class="hint">Fields marked <span class="required-mark">*</span> are required.</p>
         <!--/* th:object binds the form to ${clubForm}, each *{field} must match a field in ClubForm.java
              th:field keeps what the student typed when the server sends the form back with errors (FR-002.6) */-->
@@ -35,6 +44,7 @@
                 <textarea th:field="*{description}" rows="5" maxlength="1000" required></textarea>
                 <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Description error</p>
             </div>
+            <div class="form-row">
             <div>
                 <label for="meetingInfo">Meeting info</label>
                 <input type="text" th:field="*{meetingInfo}" placeholder="e.g. Tuesdays 6 PM, Sloan 175" />
@@ -45,15 +55,29 @@
                 <input type="text" th:field="*{facultyAdvisor}" />
                 <p class="error" th:if="${#fields.hasErrors('facultyAdvisor')}" th:errors="*{facultyAdvisor}">Faculty advisor error</p>
             </div>
+            </div>
             <div>
                 <label for="contactEmail">Contact email <span class="required-mark" aria-hidden="true">*</span></label>
                 <input type="email" th:field="*{contactEmail}" placeholder="club.name@wsu.edu" required />
                 <p class="error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}">Contact email error</p>
             </div>
             <!--/* Plain text, not a field: the founder is always the signed-in student (FR-002-02) */-->
-            <p>Founding officer: <span th:text="${founderName}">First Last</span> (<span th:text="${founderEmail}">name@wsu.edu</span>)</p>
-            <button type="submit">Register club</button>
+            <div class="form-actions">
+                <p>Founding officer: <span th:text="${founderName}">First Last</span> (<span th:text="${founderEmail}">name@wsu.edu</span>)</p>
+                <button type="submit">Register club</button>
+            </div>
         </form>
+        </div>
+        <!--/* What happens after submitting, so the wait for approval isn't a surprise (FR-009.2) */-->
+        <aside class="side-panel tinted">
+            <h2>What happens next</h2>
+            <ol>
+                <li><strong>You submit</strong> Your club is saved as Pending and you become its President.</li>
+                <li><strong>An administrator reviews it</strong> You get a notification either way.</li>
+                <li><strong>You're live</strong> Approved clubs show up in search, and you can add members and post events.</li>
+            </ol>
+        </aside>
+        </div>
     </section>
 </body>
 </html>

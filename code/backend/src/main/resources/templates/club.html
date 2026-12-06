@@ -3,12 +3,16 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title th:text="${club.clubName} + ' - ClubHub'">Club - ClubHub</title>
     <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
     <header th:replace="~{fragments/nav :: header}"></header>
+    <!--/* Club page, "03 · Club page" in the Figma design */-->
     <section>
+        <p class="breadcrumb"><a th:href="@{/clubs/search}">Search clubs</a> &rsaquo; <span th:text="${club.clubName}">Club Name</span></p>
+
         <!--/* Only right after registering, a flash attribute lasts for one page view (FR-002-05).
              It says who reviews the request now that administrators approve clubs (FR-009.2) */-->
         <div class="success" role="status" th:if="${registered}">
@@ -19,39 +23,138 @@
         <!--/* Result of "Request to Join": request sent, already a member, or a request already pending (FR-004-04) */-->
         <div class="success" role="status" th:if="${success}" th:text="${success}">Your membership request has been submitted!</div>
         <p class="alert" role="alert" th:if="${error}" th:text="${error}">You already have a pending request for this club.</p>
-        <h1 th:text="${club.clubName}">Club Name</h1>
-        <ul>
-            <li>Area of interest: <span th:text="${club.areaOfInterest.area}">Area</span></li>
-            <!--/* The badge's color follows the status: status-pending, status-approved or status-rejected */-->
-            <li>Status: <span class="status-badge" th:classappend="${'status-' + #strings.toLowerCase(club.status.name())}"
-                              th:text="${club.status.status}">Pending</span></li>
-        </ul>
-        <p th:text="${club.description}">Description</p>
-        <!--/* Registration details from FR-002.6. Meeting info and the advisor are optional */-->
-        <ul>
-            <li>Meeting info: <span th:text="${club.meetingInfo} ?: 'Not provided'">Tuesdays 6 PM</span></li>
-            <li>Faculty advisor: <span th:text="${club.facultyAdvisor} ?: 'Not provided'">Dr. Advisor</span></li>
-            <li th:if="${club.contactEmail}">Contact: <a th:href="'mailto:' + ${club.contactEmail}" th:text="${club.contactEmail}">club@wsu.edu</a></li>
-        </ul>
-        <!--/* What the signed-in student can do here (FR-004.2). ${isMember}, ${isOfficer} and ${hasPendingRequest}
-             come from ClubController.clubPage, the server still checks every action itself (NFR-004-01) */-->
-        <div class="club-actions">
-            <a class="button-link" th:if="${isOfficer}" th:href="@{/clubs/{id}/members(id=${club.clubID})}">Manage members</a>
-            <form th:if="${!isMember and !hasPendingRequest}" th:action="@{/clubs/{id}/request(id=${club.clubID})}" method="post">
-                <button type="submit">Request to Join</button>
-            </form>
-            <p class="hint" th:if="${hasPendingRequest}">Request sent, waiting for an officer to accept it.</p>
-            <p class="hint" th:if="${isMember and !isOfficer}">You are a member of this club.</p>
+
+        <div class="club-hero">
+            <div class="club-hero-banner"></div>
+            <div class="club-hero-body">
+                <span class="monogram" aria-hidden="true"
+                      th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</span>
+                <div class="club-hero-title">
+                    <h1 th:text="${club.clubName}">Club Name</h1>
+                    <ul class="club-meta">
+                        <li class="tag" th:text="${club.areaOfInterest.area}">Area</li>
+                        <!--/* The badge's color follows the status: status-pending, status-approved or status-rejected */-->
+                        <li><span class="status-badge" th:classappend="${'status-' + #strings.toLowerCase(club.status.name())}"
+                                  th:text="${club.status.status}">Pending</span></li>
+                        <li th:text="${#lists.size(club.members) == 1} ? '1 member' : ${#lists.size(club.members)} + ' members'">24 members</li>
+                    </ul>
+                </div>
+                <!--/* What the signed-in student can do here (FR-004.2). ${isMember}, ${isOfficer} and ${hasPendingRequest}
+                     come from ClubController.clubPage, the server still checks every action itself (NFR-004-01) */-->
+                <div class="club-actions">
+                    <a class="button-link" th:if="${isOfficer}" th:href="@{/clubs/{id}/members(id=${club.clubID})}">Manage members</a>
+                    <form th:if="${!isMember and !hasPendingRequest}" th:action="@{/clubs/{id}/request(id=${club.clubID})}" method="post">
+                        <button type="submit">Request to Join</button>
+                    </form>
+                    <p class="hint" th:if="${hasPendingRequest}">Request sent, waiting for an officer to accept it.</p>
+                    <p class="hint" th:if="${isMember and !isOfficer}">You are a member of this club.</p>
+                </div>
+            </div>
         </div>
-        <h2>Members</h2>
-        <p th:if="${#lists.isEmpty(club.members)}">No members yet.</p>
-        <!--/* Each member links to their student profile */-->
-        <ul th:unless="${#lists.isEmpty(club.members)}">
-            <li th:each="member : ${club.members}">
-                <a th:href="@{/students/{id}(id=${member.studentID})}" th:text="${member.firstName} + ' ' + ${member.lastName}">First Last</a>
-                - <span th:text="${member.role.role}">Regular Member</span>
-            </li>
-        </ul>
+
+        <div class="layout-aside">
+            <div class="stack">
+                <div class="card">
+                    <h2>About</h2>
+                    <p class="club-about" th:text="${club.description}">Description</p>
+                </div>
+                <!--/* Filled in by the script below from GET /clubs/{id}/events (Tirth's endpoint, #66) */-->
+                <div class="card">
+                    <h2>Upcoming events</h2>
+                    <ul class="event-list" id="club-events" th:attr="data-events-url=@{/clubs/{id}/events(id=${club.clubID})}">
+                        <li class="meta">Loading events...</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="stack">
+                <!--/* Registration details from FR-002.6. Meeting info and the advisor are optional */-->
+                <div class="card">
+                    <h2>Details</h2>
+                    <dl class="detail-list">
+                        <dt>Meeting info</dt>
+                        <dd th:text="${club.meetingInfo} ?: 'Not provided'">Tuesdays 6 PM</dd>
+                        <dt>Faculty advisor</dt>
+                        <dd th:text="${club.facultyAdvisor} ?: 'Not provided'">Dr. Advisor</dd>
+                        <th:block th:if="${club.contactEmail}">
+                            <dt>Contact</dt>
+                            <dd><a th:href="'mailto:' + ${club.contactEmail}" th:text="${club.contactEmail}">club@wsu.edu</a></dd>
+                        </th:block>
+                    </dl>
+                </div>
+                <div class="card">
+                    <h2>Members</h2>
+                    <p class="meta" th:if="${#lists.isEmpty(club.members)}">No members yet.</p>
+                    <!--/* Each member links to their student profile */-->
+                    <ul class="member-list" th:unless="${#lists.isEmpty(club.members)}">
+                        <li th:each="member : ${club.members}">
+                            <span class="avatar" aria-hidden="true"
+                                  th:text="${#strings.substring(member.firstName, 0, 1)} + ${#strings.substring(member.lastName, 0, 1)}">FL</span>
+                            <span>
+                                <a th:href="@{/students/{id}(id=${member.studentID})}" th:text="${member.firstName} + ' ' + ${member.lastName}">First Last</a>
+                                <span class="role" th:text="${member.role.role}">Regular Member</span>
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
     </section>
+    <script>
+        // Lists the club's events coming up next. The page still works without it, it just shows a note instead
+        (function () {
+            var list = document.getElementById("club-events");
+            if (!list) {
+                return;
+            }
+            var showNote = function (text) {
+                list.innerHTML = "";
+                var item = document.createElement("li");
+                item.className = "meta";
+                item.textContent = text;
+                list.appendChild(item);
+            };
+            fetch(list.getAttribute("data-events-url"), { headers: { "Accept": "application/json" } })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error("events unavailable");
+                    }
+                    return response.json();
+                })
+                .then(function (events) {
+                    var today = new Date().toISOString().slice(0, 10);
+                    var upcoming = events.filter(function (e) { return e.eventDate >= today; }).slice(0, 5);
+                    if (upcoming.length === 0) {
+                        showNote("No upcoming events.");
+                        return;
+                    }
+                    list.innerHTML = "";
+                    upcoming.forEach(function (e) {
+                        var date = new Date(e.eventDate + "T" + (e.eventTime || "00:00"));
+                        var item = document.createElement("li");
+                        var tile = document.createElement("span");
+                        tile.className = "date-tile";
+                        tile.innerHTML = "<small></small><strong></strong>";
+                        tile.querySelector("small").textContent = date.toLocaleDateString("en-US", { month: "short" });
+                        tile.querySelector("strong").textContent = date.getDate();
+                        var text = document.createElement("span");
+                        var title = document.createElement("strong");
+                        title.textContent = e.title;
+                        var when = document.createElement("span");
+                        when.className = "meta";
+                        when.textContent = date.toLocaleDateString("en-US", { weekday: "short" }) + " · "
+                            + date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+                            + (e.location ? " · " + e.location : "");
+                        text.appendChild(title);
+                        text.appendChild(when);
+                        item.appendChild(tile);
+                        item.appendChild(text);
+                        list.appendChild(item);
+                    });
+                })
+                .catch(function () {
+                    showNote("Sign in to see this club's events.");
+                });
+        })();
+    </script>
 </body>
 </html>

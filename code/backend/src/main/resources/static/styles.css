@@ -1,428 +1,1294 @@
+/* ClubHub styles, built from the v2 Figma design (https://www.figma.com/design/D58Ah7AXPRQV5gDXhfl1d6).
+   Class names used by the templates and the tests stay the same, only how they look changed. */
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600&display=swap");
+
+/* Colors from the Figma variables, so a color change happens in one place */
+:root {
+    --crimson: #981e32;
+    --crimson-dark: #761627;
+    --crimson-50: #fbf0f2;
+    --crimson-100: #f4d9de;
+    --ink: #1c1719;
+    --body: #453d40;
+    --muted: #776c70;
+    --canvas: #f7f4f2;
+    --card: #ffffff;
+    --subtle: #f1ece9;
+    --line: #e6dfdb;
+    --line-strong: #cfc5c0;
+    --success: #1e6b3a;
+    --success-bg: #e7f3eb;
+    --warning: #8a5300;
+    --warning-bg: #fff3dc;
+    --danger: #b42318;
+    --danger-bg: #fdebea;
+    --info: #1f4e8c;
+    --info-bg: #e9f0fa;
+    --radius: 2px;
+    --radius-card: 4px;
+    --serif: "Fraunces", Georgia, serif;
+    --sans: "DM Sans", Arial, Helvetica, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
 body {
-    font-family: Arial, Helvetica, sans-serif;
     margin: 0;
-    padding-bottom: 40px;
-    color: #222;
+    background-color: var(--canvas);
+    color: var(--body);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
 }
 
-/* Page content: a centered column, the shared header spans the full width above it */
-body > :not(.site-header) {
-    max-width: 480px;
-    margin-left: auto;
-    margin-right: auto;
-    padding: 0 16px;
+/* Page content sits in one 1160px column so every page lines up on the same grid */
+body > :not(.site-header):not(.site-footer) {
+    max-width: 1224px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
 }
 
-/* Shared header (fragments/nav.html): ClubHub, then the navigation links, then the sign-in state on the right */
+/* Forms and single-message pages read better in a narrower column */
+body.narrow > :not(.site-header):not(.site-footer) {
+    max-width: 824px;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+}
+
+h1 {
+    font-size: 2.5rem;
+}
+
+h2 {
+    font-size: 1.375rem;
+}
+
+h3 {
+    font-size: 1.125rem;
+}
+
+p {
+    margin: 0 0 12px;
+}
+
+a {
+    color: var(--crimson);
+}
+
+a:hover {
+    color: var(--crimson-dark);
+}
+
+:focus-visible {
+    outline: 2px solid var(--crimson);
+    outline-offset: 2px;
+}
+
+/* Shared header (fragments/nav.html): logo, links, then the account area on the right */
 .site-header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px 32px;
-    margin-bottom: 32px;
-    padding: 12px 24px;
-    background-color: #981e32;
-    color: #fff;
+    gap: 12px 36px;
+    min-height: 72px;
+    padding: 0 40px;
+    border-bottom: 1px solid var(--line);
+    background-color: var(--card);
 }
 
 .site-header a {
-    color: #fff;
-    font-weight: bold;
+    color: var(--body);
     text-decoration: none;
 }
 
-.site-header a:hover {
-    text-decoration: underline;
-}
-
 .site-header .brand {
-    font-size: 1.25rem;
-}
-
-.site-header nav,
-.site-header .site-user {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 10px;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 1.375rem;
+    font-weight: 600;
 }
 
-/* The links take the middle, which pushes the sign-in state to the right */
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius);
+    background-color: var(--crimson);
+    color: #fff;
+    font-size: 1.3rem;
+}
+
 .site-header nav {
+    display: flex;
     flex: 1;
-    flex-wrap: wrap; /* with many links, whole links move to a second row instead of breaking inside a link */
-    row-gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
 }
 
 .site-header nav a {
-    font-weight: normal;
-    white-space: nowrap; /* keeps "Search clubs" and a link's badge on one line */
+    padding: 10px 12px;
+    border-bottom: 2px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.site-header nav a:hover {
+    border-bottom-color: var(--crimson);
+    color: var(--crimson);
+}
+
+.site-header .site-user {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.9375rem;
+}
+
+/* The signed-out "Sign in" link looks like a small text button */
+.site-header .site-user > a {
+    color: var(--crimson);
+    font-weight: 600;
+}
+
+.site-header .site-user strong {
+    color: var(--ink);
 }
 
 .site-header form {
     margin: 0;
 }
 
-/* Sign out: a small white button instead of the full-size crimson one */
 .site-header button {
-    display: inline-block;
     margin: 0;
-    padding: 6px 12px;
-    background-color: #fff;
-    color: #981e32;
-    font-size: 0.9rem;
-    font-weight: bold;
+    padding: 7px 12px;
+    border: 1px solid var(--line-strong);
+    background-color: var(--card);
+    color: var(--ink);
+    font-size: 0.875rem;
 }
 
-/* Forms: one field per row, label above the input */
+.site-header button:hover {
+    border-color: var(--ink);
+    background-color: var(--card);
+}
+
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--crimson-100);
+    color: var(--crimson-dark);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.avatar.large {
+    width: 88px;
+    height: 88px;
+    font-size: 2rem;
+}
+
+/* Unread notifications count next to the Notifications link */
+.nav-badge {
+    display: inline-block;
+    min-width: 20px;
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: var(--radius);
+    background-color: var(--crimson);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+}
+
+.site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 28px 40px;
+    border-top: 1px solid var(--line);
+    background-color: var(--card);
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.site-footer p {
+    margin: 0;
+}
+
+/* Page title, the line under it, and any buttons on the right */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-bottom: 32px;
+}
+
+.page-header h1 {
+    margin-bottom: 8px;
+}
+
+.page-header p,
+.hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.0625rem;
+}
+
+.eyebrow {
+    margin: 0 0 16px;
+    color: var(--crimson);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.breadcrumb {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.breadcrumb a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    color: var(--crimson);
+}
+
+/* Forms: label above each field */
 form div {
-    margin-bottom: 16px;
+    margin-bottom: 20px;
 }
 
 label {
     display: block;
-    margin-bottom: 4px;
-    font-weight: bold;
+    margin-bottom: 6px;
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
 }
 
 input,
 select,
 textarea {
     width: 100%;
-    padding: 8px;
-    border: 1px solid #999;
-    border-radius: 4px;
-    box-sizing: border-box;
+    padding: 11px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background-color: var(--card);
+    color: var(--ink);
     font-family: inherit;
-    font-size: 1rem;
+    font-size: 0.9375rem;
 }
 
-button {
-    display: block;
-    margin-bottom: 16px;
-    padding: 10px 16px;
-    border: none;
-    border-radius: 4px;
-    background-color: #981e32;
-    color: #fff;
-    font-size: 1rem;
-    cursor: pointer;
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--crimson);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(152, 30, 50, 0.18);
 }
 
-/* Message shown under a field the controller rejected */
-.error {
-    margin: 4px 0 0;
-    color: #b00020;
+textarea {
+    resize: vertical;
+}
+
+/* Two fields side by side, they stack on narrow screens */
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+    margin-bottom: 0;
+}
+
+.form-section {
+    margin: 8px 0 16px;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 0 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+
+.form-actions p {
+    margin: 0;
+    color: var(--muted);
     font-size: 0.9rem;
 }
 
-/* The * after the label of a required field (clubForm.html) */
-.required-mark {
-    color: #b00020;
+/* Buttons: crimson is the one main action, outlined buttons are secondary */
+button,
+.button-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 20px;
+    border: 1px solid var(--crimson);
+    border-radius: var(--radius);
+    background-color: var(--crimson);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    cursor: pointer;
 }
 
-/* Error pages: the status code and its name, for example "400 Bad Request" */
-.status-code {
-    font-size: 1.1rem;
-    font-weight: bold;
-    color: #981e32;
+button:hover,
+.button-link:hover {
+    border-color: var(--crimson-dark);
+    background-color: var(--crimson-dark);
+    color: #fff;
 }
 
-/* Sign-in page (login.html) */
-
-/* Short grey line under a page heading */
-.hint {
-    margin-top: -8px;
-    color: #555;
-}
-
-/* Message for the whole form, such as a failed sign-in */
-.alert {
-    padding: 10px 12px;
-    border: 1px solid #b00020;
-    border-left-width: 4px;
-    border-radius: 4px;
-    background-color: #fdecee;
-    color: #b00020;
-}
-
-/* Light box around a form */
-.card {
-    padding: 20px 20px 4px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    background-color: #fafafa;
-}
-
-/* A button as wide as the form, for a form with a single action */
 button.full-width {
     width: 100%;
 }
 
-/* Club registration confirmation and My Club Requests (FR-002.8) */
+button.small,
+.button-link.small {
+    padding: 7px 12px;
+    font-size: 0.875rem;
+}
 
-/* Message after something worked, such as a submitted club registration (club.html) */
+button.secondary,
+.button-link.secondary {
+    border-color: var(--line-strong);
+    background-color: var(--card);
+    color: var(--ink);
+}
+
+button.secondary:hover,
+.button-link.secondary:hover {
+    border-color: var(--ink);
+    background-color: var(--card);
+    color: var(--ink);
+}
+
+/* Destructive actions read as red text so they never look like the main action */
+button.danger {
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--danger);
+}
+
+button.danger:hover {
+    border-color: var(--danger);
+    background-color: var(--danger-bg);
+    color: var(--danger);
+}
+
+/* Field error under an input */
+.error {
+    margin: 6px 0 0;
+    color: var(--danger);
+    font-size: 0.8125rem;
+}
+
+.required-mark {
+    color: var(--crimson);
+}
+
+/* Whole-form error, such as a failed sign-in */
+.alert {
+    margin: 0 0 24px;
+    padding: 14px 16px;
+    border-left: 3px solid var(--danger);
+    border-radius: var(--radius);
+    background-color: var(--danger-bg);
+    color: var(--danger);
+}
+
 .success {
-    margin-bottom: 24px;
-    padding: 10px 12px;
-    border: 1px solid #2e7d32;
-    border-left-width: 4px;
-    border-radius: 4px;
-    background-color: #edf7ee;
-    color: #1b5e20;
+    margin: 0 0 24px;
+    padding: 14px 16px;
+    border-left: 3px solid var(--success);
+    border-radius: var(--radius);
+    background-color: var(--success-bg);
+    color: var(--success);
 }
 
 .success a {
-    display: inline-block;
-    margin-top: 4px;
-    color: #1b5e20;
-    font-weight: bold;
+    margin-left: 6px;
+    color: var(--success);
+    font-weight: 600;
 }
 
-/* A club's status as a small colored label: Pending, Approved or Rejected */
-.status-badge {
-    display: inline-block;
-    padding: 2px 10px;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: bold;
+/* Bordered white surface, flat on purpose (no shadow) */
+.card {
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
+}
+
+.card > h2 {
+    margin-bottom: 16px;
+}
+
+.card > .links:first-child {
+    margin-top: 0;
+}
+
+.links {
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* Main column plus a 360px side column */
+.layout-aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+    gap: 24px;
+}
+
+.stack {
+    display: grid;
+    gap: 24px;
+}
+
+.side-panel {
+    padding: 28px;
+    border-radius: var(--radius-card);
+    background-color: var(--subtle);
+}
+
+.side-panel.tinted {
+    background-color: var(--crimson-50);
+}
+
+.side-panel h2 {
+    margin-bottom: 16px;
+    font-size: 1.25rem;
+}
+
+.side-panel ol,
+.side-panel ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.side-panel li {
+    margin-bottom: 12px;
+    font-size: 0.9375rem;
+}
+
+.side-panel li strong {
+    display: block;
+    color: var(--ink);
+}
+
+/* Status tags: always a word, the color only backs it up */
+.status-badge,
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: var(--radius);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-badge::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+    content: "";
 }
 
 .status-pending {
-    background-color: #fff4e0;
-    color: #8a5300;
+    background-color: var(--warning-bg);
+    color: var(--warning);
 }
 
 .status-approved {
-    background-color: #edf7ee;
-    color: #1b5e20;
+    background-color: var(--success-bg);
+    color: var(--success);
 }
 
 .status-rejected {
-    background-color: #fdecee;
-    color: #b00020;
+    background-color: var(--danger-bg);
+    color: var(--danger);
 }
 
-/* My Club Requests (myClubs.html): one row per club, name and area on the left, status on the right */
+.tag {
+    background-color: var(--subtle);
+    color: var(--body);
+}
+
+/* First letter of a club's name, used where a club has no logo */
+.monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius);
+    background-color: var(--crimson-50);
+    color: var(--crimson);
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+/* Lists of rows inside one card (My Club Requests, members, notifications) */
 .request-list {
     margin: 0;
     padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
     list-style: none;
 }
 
 .request {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 10px;
-    padding: 12px 14px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    background-color: #fafafa;
+    gap: 12px 16px;
+    padding: 20px 24px;
+}
+
+.request + .request {
+    border-top: 1px solid var(--line);
+}
+
+.request-main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
 }
 
 .request-name {
     display: block;
-    color: #981e32;
-    font-weight: bold;
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 600;
     text-decoration: none;
 }
 
 .request-name:hover {
-    text-decoration: underline;
+    color: var(--crimson);
 }
 
 .request-area {
-    color: #555;
-    font-size: 0.9rem;
-}
-
-/* No requests yet: a short message and a button-style link to the registration form */
-.empty-state {
-    padding: 20px;
-    border: 1px dashed #bbb;
-    border-radius: 6px;
-    text-align: center;
-}
-
-.button-link {
-    display: inline-block;
-    padding: 10px 16px;
-    border-radius: 4px;
-    background-color: #981e32;
-    color: #fff;
-    font-weight: bold;
-    text-decoration: none;
-}
-
-.button-link:hover {
-    background-color: #7a1828;
-}
-
-/* Small links under a form */
-.links {
-    font-size: 0.95rem;
-    color: #555;
-}
-
-/* Member management (clubMembers.html, membershipRequests.html, club.html), FR-004.2
-   The member and request rows reuse .request-list and .request from My Club Requests */
-
-/* Buttons on the club page: "Manage members" for officers, "Request to Join" for non-members */
-.club-actions {
-    margin: 20px 0 24px;
-}
-
-.club-actions .hint {
-    margin: 0;
-}
-
-/* Accept and Reject side by side at the end of a request row */
-.row-actions {
-    display: flex;
-    gap: 8px;
+    display: block;
+    color: var(--muted);
+    font-size: 0.875rem;
 }
 
 .request form {
     margin: 0;
 }
 
-/* A smaller button that sits inside a row, such as Remove or Accept */
-button.small {
-    display: inline-block;
-    margin: 0;
-    padding: 6px 12px;
-    font-size: 0.9rem;
+.row-actions {
+    display: flex;
+    gap: 8px;
 }
 
-/* A white button with a crimson border, for the less common or undoing action (Remove, Reject) */
-button.secondary {
-    border: 1px solid #981e32;
-    background-color: #fff;
-    color: #981e32;
+.empty-state {
+    padding: 40px 24px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
+    text-align: center;
 }
 
-button.secondary:hover {
-    background-color: #fdecee;
+.empty-state p {
+    color: var(--muted);
 }
 
-/* Feedback form (feedback.html), FR-008.2 */
-
-/* "Fields marked * are required." sits right at the top of the card */
-.card > .links:first-child {
-    margin-top: 0;
+/* Error pages */
+.status-code {
+    margin: 0 0 12px;
+    color: var(--crimson);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
-/* Character count under the message box, right-aligned like the design */
-.char-count {
-    margin: 4px 0 0;
-    color: #555;
-    font-size: 0.9rem;
-    text-align: right;
+.message-page {
+    padding-top: 72px;
+    text-align: center;
 }
 
-/* Admin pages (admin/clubs.html, admin/feedback.html), FR-009.2
-   A review card needs more room than a form, so these pages use a wider column */
-body.wide > :not(.site-header) {
-    max-width: 760px;
+.message-page h1 {
+    margin-bottom: 16px;
 }
 
-/* Status filter on the review page: one pill link per status, the selected one filled in */
-.filter-tabs {
+.message-page p {
+    color: var(--muted);
+    font-size: 1.0625rem;
+}
+
+.message-page .button-row {
+    justify-content: center;
+}
+
+.button-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 20px;
+    gap: 12px;
+    margin-top: 24px;
 }
 
-.filter-tabs a {
-    padding: 6px 14px;
-    border: 1px solid #981e32;
-    border-radius: 999px;
-    color: #981e32;
-    font-size: 0.9rem;
-    font-weight: bold;
+/* Home page */
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    align-items: center;
+    gap: 64px;
+    padding: 24px 0 72px;
+}
+
+.hero h1 {
+    margin-bottom: 20px;
+    font-size: 4rem;
+    line-height: 1.05;
+}
+
+.hero .lead {
+    max-width: 560px;
+    margin-bottom: 28px;
+    color: var(--muted);
+    font-size: 1.1875rem;
+}
+
+.search-bar {
+    display: flex;
+    gap: 8px;
+    max-width: 620px;
+    margin: 0;
+    padding: 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background-color: var(--card);
+}
+
+.search-bar div {
+    flex: 1;
+    margin: 0;
+}
+
+.search-bar input {
+    border: none;
+}
+
+.search-bar input:focus {
+    box-shadow: none;
+}
+
+.area-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.area-links a {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background-color: var(--card);
+    color: var(--body);
+    font-weight: 500;
     text-decoration: none;
 }
 
-.filter-tabs a.selected {
-    background-color: #981e32;
+.area-links a:hover {
+    border-color: var(--crimson);
+    color: var(--crimson);
+}
+
+.hero-panel {
+    padding: 32px;
+    border-radius: var(--radius-card);
+    background-color: var(--crimson);
     color: #fff;
 }
 
-/* One club registration or one piece of feedback */
+.hero-panel h2 {
+    margin-bottom: 20px;
+    color: #fff;
+}
+
+.hero-panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hero-panel li {
+    padding: 14px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.hero-panel li a {
+    color: #fff;
+    font-weight: 600;
+}
+
+.section-title {
+    margin-bottom: 24px;
+    font-size: 1.875rem;
+}
+
+.steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 72px;
+}
+
+.steps .card p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.step-number {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--crimson);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.steps h3 {
+    margin-bottom: 8px;
+    font-size: 1.375rem;
+}
+
+.cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.cta p {
+    margin: 6px 0 0;
+    color: var(--muted);
+}
+
+/* Search clubs */
+.search-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px auto;
+    align-items: end;
+    gap: 16px;
+    margin-bottom: 32px;
+    padding: 20px;
+}
+
+.search-form div {
+    margin: 0;
+}
+
+.results-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.results-header p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.club-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.club-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
+}
+
+.club-card:hover {
+    border-color: var(--line-strong);
+}
+
+.club-card-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.club-card h2 {
+    font-size: 1.3125rem;
+}
+
+.club-card h2 a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.club-card h2 a:hover {
+    color: var(--crimson);
+}
+
+.club-card .description {
+    flex: 1;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.club-card .view-link {
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Club page */
+.club-hero {
+    overflow: hidden;
+    margin-bottom: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
+}
+
+.club-hero-banner {
+    height: 112px;
+    background-color: var(--crimson);
+}
+
+.club-hero-body {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    padding: 24px 28px 24px 148px;
+}
+
+.club-hero-body .monogram {
+    position: absolute;
+    top: -48px;
+    left: 28px;
+    width: 96px;
+    height: 96px;
+    border: 1px solid var(--line);
+    background-color: var(--card);
+    font-size: 2.25rem;
+}
+
+.club-hero-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.club-hero-title h1 {
+    margin-bottom: 10px;
+}
+
+.club-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.club-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.club-actions form {
+    margin: 0;
+}
+
+.club-actions .hint {
+    font-size: 0.9375rem;
+}
+
+.club-about {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+.detail-list {
+    margin: 0;
+}
+
+.detail-list dt {
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.detail-list dd {
+    margin: 2px 0 16px;
+    color: var(--ink);
+    font-weight: 500;
+}
+
+.detail-list dd:last-child {
+    margin-bottom: 0;
+}
+
+.member-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.member-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+}
+
+.member-list li + li {
+    border-top: 1px solid var(--line);
+}
+
+.member-list a {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.member-list a:hover {
+    color: var(--crimson);
+}
+
+.member-list .role {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8125rem;
+}
+
+/* Sign-in page: brand panel on the left, form on the right */
+.split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+    max-width: 1000px;
+    margin: 24px auto 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
+}
+
+.split-brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+    padding: 48px;
+    background-color: var(--crimson);
+    color: #fff;
+}
+
+.split-brand .brand-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--serif);
+    font-size: 1.375rem;
+    font-weight: 600;
+}
+
+.split-brand .brand-mark {
+    background-color: #fff;
+    color: var(--crimson);
+}
+
+.split-brand h2 {
+    margin-bottom: 12px;
+    color: #fff;
+    font-size: 2.125rem;
+}
+
+.split-brand p {
+    margin: 0;
+}
+
+.split-form {
+    padding: 48px;
+}
+
+.split-form h1 {
+    margin-bottom: 8px;
+    font-size: 1.875rem;
+}
+
+.split-form .hint {
+    margin-bottom: 24px;
+    font-size: 0.9375rem;
+}
+
+.split + .alert,
+.split + .success {
+    max-width: 1000px;
+    margin: 24px auto 0;
+}
+
+/* Student profile */
+.profile-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.profile-header h1 {
+    margin-bottom: 6px;
+    font-size: 2.25rem;
+}
+
+.profile-header p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.data-list {
+    margin: 0;
+}
+
+.data-list div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+}
+
+.data-list dt {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.data-list dd {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 600;
+    text-align: right;
+}
+
+/* Status filter on the review page and similar tab rows: underlined, never pills */
+.filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+}
+
+.filter-tabs a {
+    margin-bottom: -1px;
+    padding: 12px 0;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.filter-tabs a:hover {
+    color: var(--ink);
+}
+
+.filter-tabs a.selected {
+    border-bottom-color: var(--crimson);
+    color: var(--crimson);
+    font-weight: 600;
+}
+
+/* One club registration, piece of feedback, or notification */
 .review-card {
     margin-bottom: 16px;
-    padding: 16px 18px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    background-color: #fafafa;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background-color: var(--card);
 }
 
 .review-card h2 {
-    margin: 0;
-    color: #981e32;
-    font-size: 1.15rem;
+    font-size: 1.5rem;
+}
+
+.review-card h2 a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.review-card h2 a:hover {
+    color: var(--crimson);
 }
 
 .review-card p {
-    margin: 8px 0;
+    margin: 12px 0;
 }
 
-/* Name on the left and status on the right, or category and date for feedback */
 .review-top {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
 }
 
-.meta {
-    color: #555;
-    font-size: 0.9rem;
+.review-title {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
 }
 
-/* Founder, advisor, meetings and contact as label and value pairs */
+.meta {
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
 .details {
     display: grid;
-    grid-template-columns: 130px 1fr;
-    gap: 4px 8px;
-    margin: 8px 0;
-    font-size: 0.9rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    background-color: var(--subtle);
+    font-size: 0.875rem;
 }
 
 .details dt {
-    font-weight: bold;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
 }
 
 .details dd {
-    margin: 0;
+    margin: 4px 0 0;
+    color: var(--ink);
+    font-weight: 500;
+    overflow-wrap: anywhere;
 }
 
-/* Why a club was rejected, on the review page and on My Club Requests */
 .reason {
-    color: #b00020;
+    color: var(--danger);
     font-size: 0.9rem;
 }
 
-/* Approve, reject and delete in one row under a line */
+.request-detail .reason {
+    flex-basis: 100%;
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background-color: var(--danger-bg);
+}
+
 .review-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 8px;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid #ddd;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
 }
 
 .review-actions form {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     margin: 0;
 }
 
-/* The reject form takes the free space, so the reason box is as wide as it can be */
 .review-actions form.reject-form {
     flex: 1;
     flex-wrap: wrap;
@@ -431,100 +1297,251 @@ body.wide > :not(.site-header) {
 .review-actions .reject-form input {
     flex: 1;
     width: auto;
-    min-width: 160px;
-    padding: 6px 8px;
-    font-size: 0.9rem;
+    min-width: 200px;
 }
 
 .review-actions .reject-form .error {
     flex-basis: 100%;
 }
 
-/* Delete always sits at the right end of the row */
 .review-actions form.delete-form {
     margin-left: auto;
 }
 
-/* Feedback category as a small grey label */
-.tag {
-    display: inline-block;
-    padding: 2px 10px;
-    border: 1px solid #999;
-    border-radius: 999px;
-    background-color: #fff;
-    color: #555;
-    font-size: 0.85rem;
-    font-weight: bold;
-}
-
-/* The message keeps the line breaks the student typed */
 .feedback-message {
+    color: var(--ink);
+    font-size: 1rem;
     white-space: pre-wrap;
 }
 
-/* My Club Requests (myClubs.html): the reason under a rejected club's row */
-.request-detail {
-    flex-direction: column;
-    align-items: stretch;
-}
-
-.request-detail .request-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.request-detail .reason {
-    margin: 6px 0 0;
-}
-
-/* Member management for the administrator (clubMembers.html): the role picker next to each member */
+/* Member management */
 .role-form {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     margin: 0;
 }
 
 .role-form select {
     width: auto;
-    padding: 6px;
-    font-size: 0.9rem;
+    min-width: 170px;
+    padding: 7px 10px;
+    font-size: 0.875rem;
 }
 
-/* Keeps "Save role" on one line next to the dropdown */
 .role-form button {
     white-space: nowrap;
 }
 
-/* In-app notifications (notifications.html and the header), FR-005.2
-   The list reuses the review-card, tag and meta styles from the admin pages */
-
-/* Unread count next to "Notifications" in the header */
-.nav-badge {
-    display: inline-block;
-    min-width: 1.2em;
-    margin-left: 6px;
-    padding: 1px 6px;
-    border-radius: 999px;
-    background-color: #fff;
-    color: #981e32;
-    font-size: 0.75rem;
-    font-weight: bold;
-    text-align: center;
+/* Notifications: unread rows are tinted so they stand out without a badge on every row */
+.review-card.notification {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 20px 24px;
+    border-radius: 0;
 }
 
-/* An unread notification stands out with a crimson edge and a white background */
+.review-card.notification + .review-card.notification {
+    border-top: none;
+}
+
+.review-card.notification:first-of-type {
+    border-top-left-radius: var(--radius-card);
+    border-top-right-radius: var(--radius-card);
+}
+
+.review-card.notification:last-of-type {
+    border-bottom-left-radius: var(--radius-card);
+    border-bottom-right-radius: var(--radius-card);
+}
+
+.review-card.notification .review-top {
+    flex-basis: 100%;
+    justify-content: flex-start;
+}
+
+.review-card.notification p {
+    flex: 1;
+    margin: 0;
+    color: var(--ink);
+}
+
 .review-card.unread {
-    border-left: 4px solid #981e32;
-    background-color: #fff;
+    background-color: var(--crimson-50);
 }
 
 .notification form {
     margin: 0;
 }
 
-/* Space between "Mark all as read" and the first notification */
 .notifications-actions {
-    margin-bottom: 16px;
+    margin: 0;
+}
+
+/* Feedback form */
+.char-count {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    text-align: right;
+}
+
+@media (max-width: 960px) {
+    body > :not(.site-header):not(.site-footer) {
+        padding: 32px 20px 64px;
+    }
+
+    .site-header {
+        padding: 12px 20px;
+    }
+
+    .hero,
+    .layout-aside,
+    .split,
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 2.75rem;
+    }
+
+    .steps,
+    .club-grid,
+    .details {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .steps,
+    .club-grid,
+    .details {
+        grid-template-columns: 1fr;
+    }
+
+    h1,
+    .hero h1 {
+        font-size: 2.125rem;
+    }
+}
+
+/* Label that screen readers read but sighted users don't need, like the home search box */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* Upcoming events on the club page: a date tile, then the title and when/where */
+.event-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.event-list li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 0;
+}
+
+.event-list li + li {
+    border-top: 1px solid var(--line);
+}
+
+.event-list li > span:last-child {
+    display: flex;
+    flex-direction: column;
+}
+
+.event-list strong {
+    color: var(--ink);
+}
+
+.date-tile {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius);
+    background-color: var(--crimson-50);
+    color: var(--crimson);
+}
+
+.date-tile small {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.date-tile strong {
+    color: var(--crimson);
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    line-height: 1.1;
+}
+
+/* My Club Requests: club letter, name and area, then the status on the right */
+.request-row {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: 16px;
+}
+
+.request-text {
+    flex: 1;
+    min-width: 0;
+}
+
+/* A data list's rows are divs, so the form spacing rule mustn't add space to them */
+.data-list div,
+.club-card-top,
+.request-row {
+    margin-bottom: 0;
+}
+
+.profile-header {
+    margin-bottom: 24px;
+}
+
+/* Heading above a bordered list, such as "Members (24)" */
+.list-title {
+    margin-bottom: 12px;
+    font-size: 1.25rem;
+}
+
+.card > .hint {
+    margin: -8px 0 20px;
+    font-size: 0.9375rem;
+}
+
+.side-panel p {
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+.feedback-sender {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.details div {
+    margin: 0;
 }

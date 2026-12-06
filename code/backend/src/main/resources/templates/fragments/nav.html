@@ -6,7 +6,7 @@
          <header th:replace="~{fragments/nav :: header}"></header>
          Link names and URLs are fixed in specs/features/navigation/design.md */-->
     <header th:fragment="header" class="site-header">
-        <a class="brand" th:href="@{/}">ClubHub</a>
+        <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">C</span>ClubHub</a>
         <!--/* Navigation links (FR-006-01) */-->
         <nav>
             <a th:href="@{/}">Home</a>
@@ -35,6 +35,9 @@
             <a sec:authorize="isAnonymous()" th:href="@{/login}">Sign in</a>
             <!--/* Signed in: the first name ("Administrator" for the admin) and a sign-out button */-->
             <th:block sec:authorize="isAuthenticated()">
+                <!--/* First letter of the name in a circle, like the account menu in the Figma design */-->
+                <span class="avatar" aria-hidden="true"
+                      th:text="${#strings.substring(#authentication.principal.firstName, 0, 1)}">B</span>
                 <span>Signed in as <strong sec:authentication="principal.firstName">Butch</strong></span>
                 <!--/* Sign-out must be a POST, th:action adds the CSRF token, then SecurityConfig sends the browser home (FR-010-08) */-->
                 <form th:action="@{/logout}" method="post">

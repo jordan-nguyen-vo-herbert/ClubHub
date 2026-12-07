@@ -10,6 +10,7 @@ public record EventResponse(
         String description,
         LocalDate eventDate,
         LocalTime eventTime,
+        LocalTime endTime,
         String location
 ) {
     public static EventResponse from(Event event) {
@@ -19,6 +20,7 @@ public record EventResponse(
                 event.getDescription(),
                 event.getEventDate(),
                 event.getEventTime(),
+                event.getEndTime(),
                 event.getLocation()
         );
     }

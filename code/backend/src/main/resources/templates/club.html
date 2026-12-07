@@ -148,6 +148,7 @@
                         when.className = "meta";
                         when.textContent = date.toLocaleDateString("en-US", { weekday: "short" }) + " · "
                             + date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+                            + (e.endTime ? " – " + new Date(e.eventDate + "T" + e.endTime).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "")
                             + (e.location ? " · " + e.location : "");
                         text.appendChild(title);
                         text.appendChild(when);

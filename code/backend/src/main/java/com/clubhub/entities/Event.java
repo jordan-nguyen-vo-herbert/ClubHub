@@ -24,6 +24,9 @@ public class Event {
     @Column(nullable = false)
     private LocalTime eventTime;
 
+    @Column
+    private LocalTime endTime;
+
     @Column(nullable = false)
     private String location;
 
@@ -75,8 +78,16 @@ public class Event {
         return eventTime;
     }
 
+    public LocalTime getEndTime() {
+        return endTime;
+    }
+
     public void setEventTime(LocalTime eventTime) {
         this.eventTime = eventTime;
+    }
+
+    public void setEndTime(LocalTime endTime) {
+        this.endTime = endTime;
     }
 
     public String getLocation() {

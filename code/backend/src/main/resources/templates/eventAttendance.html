@@ -25,7 +25,7 @@
             <div>
                 <h1 th:text="${event.title}">Spring Tournament</h1>
                 <p class="hint"
-                   th:text="${#temporals.format(event.eventDate, 'EEE, MMM d, yyyy')} + ' · ' + ${#temporals.format(event.eventTime, 'h:mm a')} + ' · ' + ${event.location}">Sat, Apr 18, 2027 · 6:00 PM · CUE 203</p>
+                   th:text="${#temporals.format(event.eventDate, 'EEE, MMM d, yyyy')} + ' · ' + ${#temporals.format(event.eventTime, 'h:mm a')} + (${event.endTime != null} ? ' – ' + ${#temporals.format(event.endTime, 'h:mm a')} : '') + ' · ' + ${event.location}">Sat, Apr 18, 2027 · 6:00 PM · CUE 203</p>
             </div>
         </div>
 

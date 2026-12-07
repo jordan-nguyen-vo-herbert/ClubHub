@@ -32,6 +32,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -300,6 +301,38 @@ public class ClubEventPagesTest {
 
         String page = getPage("/clubs/" + club.getClubID() + "/dashboard", president);
         assertThat(page).contains("1 members · 1 guest", "Gina Tester", "· Guest", "100%");
+    }
+
+    @Test
+    public void eventSavesItsEndTimeAndTheCalendarShowsTheRange() throws Exception {
+        Student president = saveStudent("910000030", "Pat", "end.president@wsu.edu");
+        Club club = saveClub(president);
+        LocalDate date = LocalDate.now().plusDays(3);
+
+        mockMvc.perform(post("/clubs/" + club.getClubID() + "/events")
+                        .param("title", "Long Game Night").param("eventDate", date.toString())
+                        .param("eventTime", "18:00").param("endTime", "20:30").param("location", "CUE 203")
+                        .with(as(president)).with(csrf()))
+                .andExpect(status().isCreated());
+
+        assertThat(eventRepository.findByClub(club).get(0).getEndTime()).isEqualTo(LocalTime.of(20, 30));
+        String page = getPage("/clubs/" + club.getClubID() + "/calendar?month=" + YearMonth.from(date), president);
+        assertThat(page).contains("6:00 PM – 8:30 PM · CUE 203", "id=\"endTime\"");
+    }
+
+    @Test
+    public void endTimeBeforeTheStartIsRefused() throws Exception {
+        Student president = saveStudent("910000031", "Pat", "end.backwards@wsu.edu");
+        Club club = saveClub(president);
+
+        mockMvc.perform(post("/clubs/" + club.getClubID() + "/events")
+                        .param("title", "Backwards").param("eventDate", LocalDate.now().plusDays(3).toString())
+                        .param("eventTime", "18:00").param("endTime", "17:00").param("location", "CUE 203")
+                        .with(as(president)).with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.endTime").value("End time must be after the start time"));
+
+        assertThat(eventRepository.findByClub(club)).isEmpty();
     }
 
     /**

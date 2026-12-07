@@ -54,10 +54,10 @@
                                     <!--/* Officers click an event to take attendance, which works for past events too */-->
                                     <a class="calendar-event" th:if="${canManage}"
                                        th:href="@{/clubs/{id}/events/{eventID}/check-in(id=${club.clubID}, eventID=${event.eventID})}"
-                                       th:title="${event.title} + ' · ' + ${#temporals.format(event.eventTime, 'h:mm a')} + ' · ' + ${event.location} + ' · Take attendance'"
+                                       th:title="${event.title} + ' · ' + ${#temporals.format(event.eventTime, 'h:mm a')} + (${event.endTime != null} ? ' – ' + ${#temporals.format(event.endTime, 'h:mm a')} : '') + ' · ' + ${event.location} + ' · Take attendance'"
                                        th:text="${event.title}">Spring Tournament</a>
                                     <span class="calendar-event" th:unless="${canManage}"
-                                          th:title="${event.title} + ' · ' + ${#temporals.format(event.eventTime, 'h:mm a')} + ' · ' + ${event.location}"
+                                          th:title="${event.title} + ' · ' + ${#temporals.format(event.eventTime, 'h:mm a')} + (${event.endTime != null} ? ' – ' + ${#temporals.format(event.endTime, 'h:mm a')} : '') + ' · ' + ${event.location}"
                                           th:text="${event.title}">Spring Tournament</span>
                                 </th:block>
                             </td>
@@ -80,7 +80,7 @@
                             <span>
                                 <strong th:text="${event.title}">Spring Tournament</strong>
                                 <span class="meta"
-                                      th:text="${#temporals.format(event.eventTime, 'h:mm a')} + ' · ' + ${event.location}">6:00 PM · CUE 203</span>
+                                      th:text="${#temporals.format(event.eventTime, 'h:mm a')} + (${event.endTime != null} ? ' – ' + ${#temporals.format(event.endTime, 'h:mm a')} : '') + ' · ' + ${event.location}">6:00 PM · CUE 203</span>
                                 <a th:if="${canManage}" class="small-link"
                                    th:href="@{/clubs/{id}/events/{eventID}/check-in(id=${club.clubID}, eventID=${event.eventID})}">Take attendance</a>
                             </span>
@@ -99,16 +99,21 @@
                             <input type="text" id="title" name="title" maxlength="100" required />
                             <p class="error" data-error-for="title" hidden></p>
                         </div>
+                        <div>
+                            <label for="eventDate">Date <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input type="date" id="eventDate" name="eventDate" required />
+                            <p class="error" data-error-for="eventDate" hidden></p>
+                        </div>
                         <div class="form-row">
                             <div>
-                                <label for="eventDate">Date <span class="required-mark" aria-hidden="true">*</span></label>
-                                <input type="date" id="eventDate" name="eventDate" required />
-                                <p class="error" data-error-for="eventDate" hidden></p>
-                            </div>
-                            <div>
-                                <label for="eventTime">Time <span class="required-mark" aria-hidden="true">*</span></label>
+                                <label for="eventTime">Start <span class="required-mark" aria-hidden="true">*</span></label>
                                 <input type="time" id="eventTime" name="eventTime" required />
                                 <p class="error" data-error-for="eventTime" hidden></p>
+                            </div>
+                            <div>
+                                <label for="endTime">End <span class="required-mark" aria-hidden="true">*</span></label>
+                                <input type="time" id="endTime" name="endTime" required />
+                                <p class="error" data-error-for="endTime" hidden></p>
                             </div>
                         </div>
                         <div>

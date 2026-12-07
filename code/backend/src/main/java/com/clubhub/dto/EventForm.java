@@ -22,6 +22,9 @@ public class EventForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
     private LocalTime eventTime;
 
+    @DateTimeFormat(iso = DateTimeFormat.ISO.TIME)
+    private LocalTime endTime;
+
     @NotBlank
     private String location;
 
@@ -57,6 +60,14 @@ public class EventForm {
 
     public void setEventTime(LocalTime eventTime) {
         this.eventTime = eventTime;
+    }
+
+    public LocalTime getEndTime() {
+        return endTime;
+    }
+
+    public void setEndTime(LocalTime endTime) {
+        this.endTime = endTime;
     }
 
     public String getLocation() {

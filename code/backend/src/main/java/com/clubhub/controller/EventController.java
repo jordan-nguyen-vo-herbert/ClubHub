@@ -81,6 +81,12 @@ public class EventController {
             return ResponseEntity.badRequest().body(errors);
         }
 
+        // An end time is optional, but when given it has to come after the start
+        if (form.getEndTime() != null && form.getEventTime() != null
+                && !form.getEndTime().isAfter(form.getEventTime())) {
+            return ResponseEntity.badRequest().body(Map.of("endTime", "End time must be after the start time"));
+        }
+
         // 2. Find the signed-in student, an event needs one as its creator
         // SecurityConfig refuses the administrator here (FR-009-15), so this only fails if the profile is missing
         Student student = clubPermissions.studentOf(principal)
@@ -108,6 +114,7 @@ public class EventController {
         event.setDescription(form.getDescription());
         event.setEventDate(form.getEventDate());
         event.setEventTime(form.getEventTime());
+        event.setEndTime(form.getEndTime());
         event.setLocation(form.getLocation());
 
         // Associate the event with its club and creator

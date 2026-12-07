@@ -12,6 +12,7 @@ import com.clubhub.entities.Feedback;
 import com.clubhub.entities.FeedbackCategory;
 import com.clubhub.entities.Member;
 import com.clubhub.entities.MembershipRequest;
+import com.clubhub.entities.PictureOwner;
 import com.clubhub.entities.Student;
 import com.clubhub.repository.AttendanceRepository;
 import com.clubhub.repository.ClubRepository;
@@ -19,8 +20,10 @@ import com.clubhub.repository.EventRepository;
 import com.clubhub.repository.FeedbackRepository;
 import com.clubhub.repository.MemberRepository;
 import com.clubhub.repository.MembershipRequestRepository;
+import com.clubhub.repository.PictureRepository;
 import com.clubhub.repository.StudentRepository;
 import com.clubhub.security.StudentPrincipal;
+import com.clubhub.service.PictureService;
 import com.clubhub.support.WithMockAdmin;
 
 import java.time.LocalDate;
@@ -31,6 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -79,6 +83,12 @@ public class AdminModerationTest {
     @Autowired
     private FeedbackRepository feedbackRepository;
 
+    @Autowired
+    private PictureService pictureService;
+
+    @Autowired
+    private PictureRepository pictureRepository;
+
     private final StudentData butch = SampleStudents.ALL.get(0);
     private final StudentData priya = SampleStudents.ALL.get(1);
     private final StudentData alex = SampleStudents.ALL.get(2);
@@ -110,8 +120,8 @@ public class AdminModerationTest {
     }
 
     /**
-     * Scenario: Administrator deletes a club. Its members, join request, event and attendance go with it,
-     * and its students keep their profiles (FR-009-10).
+     * Scenario: Administrator deletes a club. Its members, join request, event, attendance and picture go with it,
+     * and its students keep their profiles and profile pictures (FR-009-10).
      */
     @Test
     public void deletingAClubDeletesEverythingThatBelongsToIt() throws Exception {
@@ -129,6 +139,8 @@ public class AdminModerationTest {
         event.setCreatedBy(president);
         event = eventRepository.save(event);
         attendanceRepository.save(new Attendance(event, member, true));
+        assertThat(pictureService.save(PictureOwner.CLUB, club.getClubID(), png())).isNull();
+        assertThat(pictureService.save(PictureOwner.STUDENT, president.getId(), png())).isNull();
         long studentsBefore = studentRepository.count();
 
         mockMvc.perform(post("/admin/clubs/" + club.getClubID() + "/delete").with(csrf()))
@@ -141,6 +153,14 @@ public class AdminModerationTest {
         assertThat(attendanceRepository.findByEvent(event)).isEmpty();
         assertThat(membershipRequestRepository.count()).isZero();
         assertThat(studentRepository.count()).isEqualTo(studentsBefore);
+        assertThat(pictureRepository.findByOwnerAndOwnerId(PictureOwner.CLUB, club.getClubID())).isEmpty();
+        assertThat(pictureRepository.findByOwnerAndOwnerId(PictureOwner.STUDENT, president.getId())).isPresent();
+    }
+
+    /** A small file that passes PictureService's PNG check. */
+    private MockMultipartFile png() {
+        byte[] png = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 'I', 'H', 'D', 'R'};
+        return new MockMultipartFile("file", "logo.png", "image/png", png);
     }
 
     /**

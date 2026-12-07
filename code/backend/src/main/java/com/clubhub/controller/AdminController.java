@@ -8,6 +8,7 @@ import com.clubhub.entities.ClubStatus;
 import com.clubhub.entities.Event;
 import com.clubhub.entities.Feedback;
 import com.clubhub.entities.Member;
+import com.clubhub.entities.PictureOwner;
 import com.clubhub.repository.AttendanceRepository;
 import com.clubhub.repository.ClubRepository;
 import com.clubhub.repository.EventRepository;
@@ -15,6 +16,7 @@ import com.clubhub.repository.FeedbackRepository;
 import com.clubhub.repository.MemberRepository;
 import com.clubhub.repository.MembershipRequestRepository;
 import com.clubhub.service.NotificationService;
+import com.clubhub.service.PictureService;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -50,11 +52,13 @@ public class AdminController {
     private final FeedbackRepository feedbackRepository;
     // In-app notifications for founders and members (FR-005-02, FR-005-03, FR-005-05)
     private final NotificationService notificationService;
+    // The club's picture, deleted along with the club
+    private final PictureService pictureService;
 
     public AdminController(ClubRepository clubRepository, MemberRepository memberRepository,
             MembershipRequestRepository membershipRequestRepository, EventRepository eventRepository,
             AttendanceRepository attendanceRepository, FeedbackRepository feedbackRepository,
-            NotificationService notificationService) { // Spring passes all of these in automatically
+            NotificationService notificationService, PictureService pictureService) { // Spring passes all of these in automatically
         this.clubRepository = clubRepository;
         this.memberRepository = memberRepository;
         this.membershipRequestRepository = membershipRequestRepository;
@@ -62,6 +66,7 @@ public class AdminController {
         this.attendanceRepository = attendanceRepository;
         this.feedbackRepository = feedbackRepository;
         this.notificationService = notificationService;
+        this.pictureService = pictureService;
     }
 
     // The review list, all clubs or one status (FR-009-03), e.g. /admin/clubs?status=PENDING
@@ -165,6 +170,8 @@ public class AdminController {
             eventRepository.deleteAll(events);
         }
         membershipRequestRepository.deleteByClub(club);
+        // Pictures point at their club by ID only, with no foreign key, so the database wouldn't remove it for us
+        pictureService.remove(PictureOwner.CLUB, clubID);
         clubRepository.delete(club);
         redirectAttributes.addFlashAttribute("success", "Deleted " + club.getClubName() + ".");
         return "redirect:/admin/clubs";

@@ -19,6 +19,8 @@ import com.clubhub.dto.EventResponse;
 
 import jakarta.validation.Valid;
 
+import java.time.Duration;
+import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.ArrayList;
@@ -37,6 +39,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 public class EventController {
+
+    // Longest event that may run past midnight, e.g. 22:00 to 01:00 is 3 hours
+    static final Duration LONGEST_OVERNIGHT_EVENT = Duration.ofHours(12);
 
     private final EventRepository eventRepository;
     private final ClubRepository clubRepository;
@@ -83,7 +88,7 @@ public class EventController {
 
         // An end time is optional, but when given it has to come after the start
         if (form.getEndTime() != null && form.getEventTime() != null
-                && !form.getEndTime().isAfter(form.getEventTime())) {
+                && !endsAfterStart(form.getEventTime(), form.getEndTime())) {
             return ResponseEntity.badRequest().body(Map.of("endTime", "End time must be after the start time"));
         }
 
@@ -338,5 +343,22 @@ public class EventController {
         return ResponseEntity.ok(
             "Attendance successfully recorded"
         );
+    }
+
+    /**
+     * Whether an event's end comes after its start. An end earlier than the start means the event runs past
+     * midnight into the next day, e.g. 22:00 to 01:00, but only up to 12 hours, so a typo like 18:00 to 17:00
+     * (23 hours) is still refused. The same start and end time is refused too.
+     *
+     * @param start the event's start time
+     * @param end   the event's end time
+     * @return true if the end is later the same day, or early the next morning
+     */
+    static boolean endsAfterStart(LocalTime start, LocalTime end) {
+        if (end.isAfter(start)) {
+            return true;
+        }
+        Duration overnight = Duration.between(start, end).plusDays(1);
+        return overnight.compareTo(LONGEST_OVERNIGHT_EVENT) <= 0;
     }
 }

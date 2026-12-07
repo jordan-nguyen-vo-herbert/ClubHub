@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <title>My Clubs - ClubHub</title>
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="wide">
+    <header th:replace="~{fragments/nav :: header}"></header>
+    <!--/* My Clubs (FR-011.2). The model attribute, URLs, buttons and messages are fixed in
+         specs/features/my-clubs/design.md
+         Model: ${clubs} (MyClubResponse list, sorted by club name). After an action, MyClubsController sends ${success}
+         or ${error}, or ${transferError} with ${transferClubID} and ${studentNumber} after a refused handover */-->
+    <section>
+        <h1>My Clubs</h1>
+        <p class="hint">Every club you belong to, your role in it, and what's coming up.</p>
+
+        <!--/* Result of the last leave or handover */-->
+        <div class="success" role="status" th:if="${success}" th:text="${success}">You left Hiking Club.</div>
+        <p class="alert" role="alert" th:if="${error}" th:text="${error}">Make another member President before you leave Chess Club.</p>
+
+        <!--/* Empty state: not a member of any approved club (FR-011-01) */-->
+        <div class="empty-state" th:if="${#lists.isEmpty(clubs)}">
+            <p>You are not in any clubs yet.</p>
+            <a class="button-link" th:href="@{/clubs/search}">Search clubs</a>
+        </div>
+
+        <!--/* One tile per club (FR-011-01, FR-011-02) */-->
+        <article class="review-card club-tile" th:each="club : ${clubs}">
+            <div class="review-top">
+                <h2><a th:href="@{/clubs/{id}(id=${club.clubID})}" th:text="${club.clubName}">Chess Club</a></h2>
+                <!--/* "Member", or "Officer: " and the role (FR-011-03) */-->
+                <span class="tag" th:classappend="${club.officer} ? 'officer'" th:text="${club.roleLabel}">Officer: Treasurer</span>
+            </div>
+            <p class="meta">
+                <span th:text="${club.area}">Gaming</span>
+                &middot; <span th:text="${club.memberCount == 1} ? '1 member' : ${club.memberCount} + ' members'">2 members</span>
+            </p>
+            <p th:text="${club.description}">A club for chess players of every level.</p>
+
+            <!--/* The next three events from today, soonest first (FR-011-04) */-->
+            <h3>Upcoming events</h3>
+            <p class="meta" th:if="${#lists.isEmpty(club.upcomingEvents)}">No upcoming events.</p>
+            <ul class="event-list" th:unless="${#lists.isEmpty(club.upcomingEvents)}">
+                <li th:each="event : ${club.upcomingEvents}">
+                    <span class="event-title" th:text="${event.title}">Game Night</span>
+                    <span class="meta">
+                        <span th:text="${#temporals.format(event.eventDate, 'MMM d, yyyy')}">Dec 15, 2026</span>,
+                        <span th:text="${#temporals.format(event.eventTime, 'h:mm a')}">6:00 PM</span>
+                        &middot; <span th:text="${event.location}">CUE 203</span>
+                    </span>
+                </li>
+            </ul>
+
+            <!--/* What this member can do here (FR-011-05). The buttons are only a convenience:
+                 MyClubsController checks every action again on the server (NFR-011-01) */-->
+            <div class="review-actions">
+                <a class="button-link small" th:if="${club.officer}"
+                   th:href="@{/clubs/{id}/members(id=${club.clubID})}">Manage members</a>
+                <!--/* President only: hand the presidency to another member by WSU ID (FR-011-08)
+                     After a refused handover, the error and the typed WSU ID go back on this tile only (FR-011-09) */-->
+                <form class="transfer-form" th:if="${club.president}"
+                      th:action="@{/clubs/{id}/transfer(id=${club.clubID})}" method="post"
+                      onsubmit="return confirm('Make this member President? You will become Vice President.');">
+                    <input type="text" name="studentNumber" th:id="'studentNumber-' + ${club.clubID}"
+                           aria-label="New President's WSU ID" placeholder="New President's WSU ID"
+                           th:value="${transferClubID == club.clubID} ? ${studentNumber}" />
+                    <button type="submit" class="small">Make President</button>
+                    <p class="error" th:if="${transferError != null and transferClubID == club.clubID}"
+                       th:text="${transferError}">Please enter a WSU ID.</p>
+                </form>
+                <!--/* Everyone but the President, who hands the office over first (FR-011-06, FR-011-07) */-->
+                <form class="leave-form" th:unless="${club.president}"
+                      th:action="@{/clubs/{id}/leave(id=${club.clubID})}" method="post"
+                      onsubmit="return confirm('Leave this club? You can ask to join again later.');">
+                    <button type="submit" class="small secondary">Leave club</button>
+                </form>
+            </div>
+        </article>
+    </section>
+</body>
+</html>

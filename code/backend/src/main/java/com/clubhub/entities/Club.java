@@ -98,6 +98,12 @@ public class Club {
         members.add(new Member(student, this, role));
     }
 
+    // Takes a membership off the club's list, before MemberRepository deletes it (FR-011-06)
+    // The list cascades every operation, so a deleted membership still in it would be saved again when the club is
+    public void removeMember(Member member) {
+        members.remove(member);
+    }
+
     // Approves the application and records when (FR-009-04)
     // AdminController only calls this for a pending club (FR-009-06)
     public void approve() {

@@ -1840,3 +1840,57 @@ a.calendar-event:focus-visible {
 .guest-form input {
     margin-bottom: 0;
 }
+
+/* My Clubs dashboard (myClubsDashboard.html), FR-011.2, from the last-minute features (#101)
+   Each tile reuses the review-card, review-top, tag, meta and review-actions styles above. Every rule is scoped to
+   .club-tile so the club page and the events page keep their own event list. Matching this page to the redesign is
+   still to do */
+
+.club-tile h3 {
+    margin: 20px 0 4px;
+    font-size: 1rem;
+}
+
+/* An officer's role tag is crimson, a member's stays grey (FR-011-03) */
+.club-tile .tag.officer {
+    background-color: var(--crimson-50);
+    color: var(--crimson);
+}
+
+/* Upcoming events, one line each: the title, then the date, time and place (FR-011-04) */
+.club-tile .event-list li {
+    gap: 12px;
+    padding: 8px 0;
+}
+
+.club-tile .event-list li > span:last-child {
+    display: inline;
+}
+
+.club-tile .event-title {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* The handover form takes the free space, like the reject form on the review page */
+.club-tile .review-actions form.transfer-form {
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+.club-tile .transfer-form input {
+    flex: 1;
+    width: auto;
+    min-width: 200px;
+    padding: 7px 10px;
+    font-size: 0.875rem;
+}
+
+.club-tile .transfer-form .error {
+    flex-basis: 100%;
+}
+
+/* "Leave club" sits at the right end of the row, like Delete on the review page */
+.club-tile .review-actions form.leave-form {
+    margin-left: auto;
+}

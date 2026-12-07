@@ -335,6 +335,35 @@ public class ClubEventPagesTest {
         assertThat(eventRepository.findByClub(club)).isEmpty();
     }
 
+    @Test
+    public void eventCanRunPastMidnight() throws Exception {
+        Student president = saveStudent("910000032", "Pat", "end.overnight@wsu.edu");
+        Club club = saveClub(president);
+
+        mockMvc.perform(post("/clubs/" + club.getClubID() + "/events")
+                        .param("title", "Stargazing").param("eventDate", LocalDate.now().plusDays(3).toString())
+                        .param("eventTime", "22:00").param("endTime", "01:00").param("location", "Observatory")
+                        .with(as(president)).with(csrf()))
+                .andExpect(status().isCreated());
+
+        assertThat(eventRepository.findByClub(club).get(0).getEndTime()).isEqualTo(LocalTime.of(1, 0));
+    }
+
+    @Test
+    public void sameStartAndEndTimeIsRefused() throws Exception {
+        Student president = saveStudent("910000033", "Pat", "end.same@wsu.edu");
+        Club club = saveClub(president);
+
+        mockMvc.perform(post("/clubs/" + club.getClubID() + "/events")
+                        .param("title", "Zero Minutes").param("eventDate", LocalDate.now().plusDays(3).toString())
+                        .param("eventTime", "18:00").param("endTime", "18:00").param("location", "CUE 203")
+                        .with(as(president)).with(csrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.endTime").value("End time must be after the start time"));
+
+        assertThat(eventRepository.findByClub(club)).isEmpty();
+    }
+
     /**
      * Opens a page as a student and checks it loaded.
      *

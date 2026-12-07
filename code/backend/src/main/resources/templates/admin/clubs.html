@@ -38,7 +38,7 @@
             <div class="review-top">
                 <div class="review-title">
                     <span class="monogram" aria-hidden="true"
-                          th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</span>
+                          th:with="pic=${@pictures.clubUrl(club.clubID)}" th:classappend="${pic != null} ? 'has-picture'"><img th:if="${pic != null}" th:src="${pic}" alt="" /><th:block th:if="${pic == null}" th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</th:block></span>
                     <div>
                         <h2><a class="request-name" th:href="@{/clubs/{id}(id=${club.clubID})}" th:text="${club.clubName}">Chess Club</a></h2>
                         <p class="meta">

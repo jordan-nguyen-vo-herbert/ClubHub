@@ -6,6 +6,13 @@ spring:
   profiles:
     default: local
 
+  # Profile and club pictures (PictureService): files up to 2 MB are accepted, a little more is allowed through here
+  # so a too-big picture gets a friendly message from PictureService instead of an error page
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
 server:
   servlet:
     session:

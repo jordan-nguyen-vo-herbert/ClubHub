@@ -9,6 +9,7 @@ import com.clubhub.dto.EventResponse;
 import com.clubhub.dto.GuestAttendance;
 import com.clubhub.entities.Attendance;
 import com.clubhub.entities.Club;
+import com.clubhub.entities.ClubRole;
 import com.clubhub.entities.Event;
 import com.clubhub.entities.Member;
 import com.clubhub.entities.Student;
@@ -20,6 +21,7 @@ import com.clubhub.repository.StudentRepository;
 import com.clubhub.security.ClubHubPrincipal;
 import com.clubhub.security.ClubPermissions;
 import com.clubhub.service.AnalyticsService;
+import com.clubhub.service.NotificationService;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -73,9 +75,12 @@ public class ClubPagesController {
 
     private final ClubPermissions clubPermissions;
 
+    private final NotificationService notificationService;
+
     public ClubPagesController(ClubRepository clubRepository, EventRepository eventRepository,
             MemberRepository memberRepository, AttendanceRepository attendanceRepository,
-            StudentRepository studentRepository, AnalyticsService analyticsService, ClubPermissions clubPermissions) {
+            StudentRepository studentRepository, AnalyticsService analyticsService, ClubPermissions clubPermissions,
+            NotificationService notificationService) {
         this.clubRepository = clubRepository;
         this.eventRepository = eventRepository;
         this.memberRepository = memberRepository;
@@ -83,6 +88,7 @@ public class ClubPagesController {
         this.studentRepository = studentRepository;
         this.analyticsService = analyticsService;
         this.clubPermissions = clubPermissions;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -325,6 +331,75 @@ public class ClubPagesController {
     private Club findClub(Long clubID) {
         return clubRepository.findById(clubID)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Club not found"));
+    }
+
+    /**
+     * Lets the club's President change another member's role from Manage members. The President can make someone
+     * Vice President, Treasurer, Secretary or a Regular Member. Handing over the presidency itself stays with
+     * MyClubsController's transfer, and the administrator keeps using AdminController for everything.
+     *
+     * @param clubID             the club
+     * @param memberID           the membership whose role changes (Member's ID, not the student's)
+     * @param role               the new role's name, e.g. TREASURER
+     * @param principal          the signed-in user, who must be the club's President
+     * @param redirectAttributes the result message for the member management page
+     * @return a redirect to the club's member management page
+     */
+    @PostMapping("/clubs/{clubID}/members/{memberID}/role")
+    @Transactional
+    public String presidentChangesRole(@PathVariable Long clubID, @PathVariable Long memberID,
+            @RequestParam(required = false) String role, @AuthenticationPrincipal ClubHubPrincipal principal,
+            RedirectAttributes redirectAttributes) {
+        Club club = findClub(clubID);
+        Student president = clubPermissions.studentOf(principal)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "Only the club's President can change roles"));
+        boolean isPresident = memberRepository.findByStudentAndClub(president, club)
+                .map(membership -> membership.getRole() == ClubRole.PRESIDENT)
+                .orElse(false);
+        if (!isPresident) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the club's President can change roles");
+        }
+        Member member = memberRepository.findById(memberID)
+                .filter(found -> found.getClub().getClubID().equals(clubID))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Member not found in this club"));
+        String membersPage = "redirect:/clubs/" + clubID + "/members";
+
+        ClubRole newRole = parseRole(role);
+        if (newRole == null || newRole == ClubRole.PRESIDENT) {
+            redirectAttributes.addFlashAttribute("error",
+                    "Choose Vice President, Treasurer, Secretary or Regular Member. To hand over the presidency, use My Clubs.");
+            return membersPage;
+        }
+        if (member.getRole() == ClubRole.PRESIDENT) {
+            redirectAttributes.addFlashAttribute("error", "The President's role can't be changed here.");
+            return membersPage;
+        }
+        if (member.getRole() != newRole) {
+            member.changeRole(newRole);
+            memberRepository.save(member);
+            notificationService.roleChanged(club, member);
+        }
+        redirectAttributes.addFlashAttribute("success", member.getStudent().getFirstName() + " "
+                + member.getStudent().getLastName() + " is now " + newRole.getRole() + ".");
+        return membersPage;
+    }
+
+    /**
+     * Reads the role from the form. A missing or made-up role, e.g. role=OWNER, comes back as null.
+     *
+     * @param role the role's name from the form
+     * @return the role, or null if it isn't one of the five
+     */
+    private static ClubRole parseRole(String role) {
+        if (role == null) {
+            return null;
+        }
+        try {
+            return ClubRole.valueOf(role.trim());
+        } catch (IllegalArgumentException notARole) {
+            return null;
+        }
     }
 
     /**

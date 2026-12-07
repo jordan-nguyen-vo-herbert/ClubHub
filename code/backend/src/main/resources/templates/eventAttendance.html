@@ -25,7 +25,7 @@
             <div>
                 <h1 th:text="${event.title}">Spring Tournament</h1>
                 <p class="hint"
-                   th:text="${#temporals.format(event.eventDate, 'EEE, MMM d, yyyy')} + ' · ' + ${#temporals.format(event.eventTime, 'h:mm a')} + ' · ' + ${event.location}">Sat, Apr 18, 2027 · 6:00 PM · CUE 203</p>
+                   th:text="${#temporals.format(event.eventDate, 'EEE, MMM d, yyyy')} + ' · ' + ${#temporals.format(event.eventTime, 'h:mm a')} + (${event.endTime != null} ? ' – ' + ${#temporals.format(event.endTime, 'h:mm a')} : '') + ' · ' + ${event.location}">Sat, Apr 18, 2027 · 6:00 PM · CUE 203</p>
             </div>
         </div>
 
@@ -45,7 +45,7 @@
                     <label>
                         <input type="checkbox" name="attended" th:value="${row.studentId}" th:checked="${row.attended}" />
                         <span class="avatar" aria-hidden="true"
-                              th:text="${#strings.substring(row.firstName, 0, 1)} + ${#strings.substring(row.lastName, 0, 1)}">FL</span>
+                              th:with="pic=${@pictures.studentUrl(row.studentId)}" th:classappend="${pic != null} ? 'has-picture'"><img th:if="${pic != null}" th:src="${pic}" alt="" /><th:block th:if="${pic == null}" th:text="${#strings.substring(row.firstName, 0, 1)} + ${#strings.substring(row.lastName, 0, 1)}">FL</th:block></span>
                         <span th:text="${row.firstName} + ' ' + ${row.lastName}">First Last</span>
                     </label>
                 </li>
@@ -65,7 +65,7 @@
             <ul class="check-list" th:unless="${#lists.isEmpty(guests)}">
                 <li th:each="guest : ${guests}" class="guest-row">
                     <span class="avatar" aria-hidden="true"
-                          th:text="${#strings.substring(guest.firstName, 0, 1)} + ${#strings.substring(guest.lastName, 0, 1)}">FL</span>
+                          th:with="pic=${@pictures.studentUrl(guest.studentId)}" th:classappend="${pic != null} ? 'has-picture'"><img th:if="${pic != null}" th:src="${pic}" alt="" /><th:block th:if="${pic == null}" th:text="${#strings.substring(guest.firstName, 0, 1)} + ${#strings.substring(guest.lastName, 0, 1)}">FL</th:block></span>
                     <span class="guest-name">
                         <strong th:text="${guest.firstName} + ' ' + ${guest.lastName}">First Last</strong>
                         <span class="meta" th:text="'WSU ID ' + ${guest.studentNumber}">WSU ID 011111111</span>

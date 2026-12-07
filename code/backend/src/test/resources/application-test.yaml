@@ -1,6 +1,9 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:clubhubtest;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    # A separate in-memory database for each Spring test context. They used to share one, so when a second context
+    # started, create-drop rebuilt the tables and reset the ID counters under the first one, giving clubs
+    # out-of-order IDs and making "newest first" tests fail depending on the order tests ran in
+    url: jdbc:h2:mem:clubhubtest-${random.uuid};DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
     driver-class-name: org.h2.Driver
     username: sa
     password:

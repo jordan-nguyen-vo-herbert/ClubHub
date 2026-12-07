@@ -13,7 +13,7 @@
             <li class="request" th:each="request : ${requests}">
                 <div class="request-main">
                     <span class="avatar" aria-hidden="true"
-                          th:text="${#strings.substring(request.student.firstName, 0, 1)} + ${#strings.substring(request.student.lastName, 0, 1)}">FL</span>
+                          th:with="pic=${@pictures.studentUrl(request.student.id)}" th:classappend="${pic != null} ? 'has-picture'"><img th:if="${pic != null}" th:src="${pic}" alt="" /><th:block th:if="${pic == null}" th:text="${#strings.substring(request.student.firstName, 0, 1)} + ${#strings.substring(request.student.lastName, 0, 1)}">FL</th:block></span>
                     <div>
                     <a class="request-name" th:href="@{/students/{id}(id=${request.student.id})}"
                        th:text="${request.student.firstName} + ' ' + ${request.student.lastName}">First Last</a>

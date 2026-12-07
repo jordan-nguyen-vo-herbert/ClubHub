@@ -30,7 +30,7 @@
             <li class="request" th:each="club : ${memberships}" th:id="'membership-' + ${club.clubID}">
                 <div class="request-main">
                     <span class="monogram" aria-hidden="true"
-                          th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</span>
+                          th:with="pic=${@pictures.clubUrl(club.clubID)}" th:classappend="${pic != null} ? 'has-picture'"><img th:if="${pic != null}" th:src="${pic}" alt="" /><th:block th:if="${pic == null}" th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</th:block></span>
                     <div>
                         <a class="request-name" th:href="@{/clubs/{id}(id=${club.clubID})}" th:text="${club.clubName}">Chess Club</a>
                         <span class="request-area" th:text="${club.areaOfInterest.area}">Gaming</span>
@@ -56,7 +56,7 @@
                 <li class="request" th:each="request : ${pendingRequests}">
                     <div class="request-main">
                         <span class="monogram" aria-hidden="true"
-                              th:text="${#strings.toUpperCase(#strings.substring(request.clubName, 0, 1))}">B</span>
+                              th:with="pic=${@pictures.clubUrl(request.clubID)}" th:classappend="${pic != null} ? 'has-picture'"><img th:if="${pic != null}" th:src="${pic}" alt="" /><th:block th:if="${pic == null}" th:text="${#strings.toUpperCase(#strings.substring(request.clubName, 0, 1))}">B</th:block></span>
                         <div>
                             <a class="request-name" th:href="@{/clubs/{id}(id=${request.clubID})}" th:text="${request.clubName}">Board Game Society</a>
                             <span class="request-area">

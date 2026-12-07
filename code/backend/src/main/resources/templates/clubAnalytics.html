@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${club.clubName} + ' Analytics - ClubHub'">Club Analytics - ClubHub</title>
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+    <header th:replace="~{fragments/nav :: header}"></header>
+    <!--/* Analytics dashboard (FR-007.2, #70), "13 · Club analytics" in the Figma design. The back end is
+         ClubPagesController.dashboard, with the totals from AnalyticsService (FR-007.1, #69).
+         Model: ${club}, ${totals} (AnalyticsResponse), ${eventsWithAttendance}, ${upcomingCount}, ${averageTurnout},
+         ${memberAttendance}, ${guestAttendance}, ${perEvent} (EventAttendance list), ${maxPresent}, ${mostActive} (ActiveMember list) */-->
+    <section>
+        <p class="breadcrumb"><a th:href="@{/clubs/{id}(id=${club.clubID})}" th:text="${club.clubName}">Chess Club</a> &rsaquo; Analytics</p>
+        <div class="page-header">
+            <div>
+                <h1 th:text="${club.clubName}">Chess Club</h1>
+            </div>
+        </div>
+        <nav th:replace="~{fragments/clubTabs :: tabs(${club.clubID}, 'analytics', true)}"></nav>
+
+        <div class="stat-grid">
+            <div class="stat-tile">
+                <span class="stat-label">Total members</span>
+                <strong class="stat-value" th:text="${totals.totalMembers}">24</strong>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-label">Events with attendance</span>
+                <strong class="stat-value" th:text="${eventsWithAttendance}">11</strong>
+                <span class="stat-note" th:text="${upcomingCount == 1} ? '1 more coming up' : ${upcomingCount} + ' more coming up'">2 more coming up</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-label">Total attendance</span>
+                <strong class="stat-value" th:text="${memberAttendance + guestAttendance}">186</strong>
+                <span class="stat-note"
+                      th:text="${memberAttendance} + ' members · ' + ${guestAttendance} + (${guestAttendance == 1} ? ' guest' : ' guests')">170 members · 16 guests</span>
+            </div>
+            <div class="stat-tile">
+                <span class="stat-label">Average turnout</span>
+                <strong class="stat-value" th:text="${averageTurnout} + '%'">71%</strong>
+                <span class="stat-note">Of members recorded at each event</span>
+            </div>
+        </div>
+
+        <!--/* AnalyticsService sends a message when there's nothing to chart yet */-->
+        <div class="empty-state" th:if="${totals.message != null}">
+            <p th:text="${totals.message}">Not enough data to display analytics</p>
+            <p>Take attendance at an event and the charts fill in.</p>
+            <a class="button-link" th:href="@{/clubs/{id}/calendar(id=${club.clubID})}">Go to the events calendar</a>
+        </div>
+
+        <div class="layout-aside" th:unless="${totals.message != null}">
+            <div class="card">
+                <h2>Attendance per event</h2>
+                <p class="hint">Everyone who came to each event, members and guests</p>
+                <!--/* A plain bar chart: each bar's height is its share of the busiest event */-->
+                <div class="bar-chart" role="img" aria-label="Attendance per event">
+                    <div class="bar" th:each="row : ${perEvent}">
+                        <span class="bar-value" th:text="${row.total()}">14</span>
+                        <span class="bar-fill" th:style="'height: ' + ${row.total() * 100 / maxPresent} + '%'"></span>
+                        <span class="bar-label" th:text="${#temporals.format(row.eventDate, 'MMM d')}" th:title="${row.title}">Apr 18</span>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Members</th><th scope="col">Guests</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="row : ${perEvent}">
+                            <td th:text="${row.title}">Spring Tournament</td>
+                            <td th:text="${#temporals.format(row.eventDate, 'MMM d, yyyy')}">Apr 18, 2027</td>
+                            <td th:text="${row.present} + ' of ' + ${row.recorded}">14 of 20</td>
+                            <td th:text="${row.guests}">2</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card">
+                <h2>Most active</h2>
+                <ul class="member-list">
+                    <li th:each="member : ${mostActive}">
+                        <span class="avatar" aria-hidden="true" th:text="${#strings.substring(member.name, 0, 1)}">J</span>
+                        <span>
+                            <strong th:text="${member.name}">Jordan Herbert</strong>
+                            <span class="role" th:text="${member.eventsAttended} + ' of ' + ${eventsWithAttendance} + ' events' + (${member.guest} ? ' · Guest' : '')">11 of 11 events</span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

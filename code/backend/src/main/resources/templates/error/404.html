@@ -3,16 +3,21 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Page Not Found - ClubHub</title>
     <link rel="stylesheet" href="/styles.css" />
 </head>
-<body>
+<body class="narrow">
     <header th:replace="~{fragments/nav :: header}"></header>
     <!--/* Every "not found" case (FR-006-04): an unknown URL, or a club or student ID that doesn't exist */-->
-    <section>
+    <section class="message-page">
+        <p class="status-code">404 · Not found</p>
         <h1>Page not found</h1>
         <p>This page could not be loaded. The link may be out of date, or the page may have been removed.</p>
-        <a th:href="@{/}">Back to home</a>
+        <div class="button-row">
+            <a class="button-link" th:href="@{/}">Back to home</a>
+            <a class="button-link secondary" th:href="@{/clubs/search}">Search clubs</a>
+        </div>
     </section>
 </body>
 </html>

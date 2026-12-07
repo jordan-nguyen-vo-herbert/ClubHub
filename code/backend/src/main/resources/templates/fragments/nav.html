@@ -6,7 +6,7 @@
          <header th:replace="~{fragments/nav :: header}"></header>
          Link names and URLs are fixed in specs/features/navigation/design.md */-->
     <header th:fragment="header" class="site-header">
-        <a class="brand" th:href="@{/}">ClubHub</a>
+        <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">C</span>ClubHub</a>
         <!--/* Navigation links (FR-006-01) */-->
         <nav>
             <a th:href="@{/}">Home</a>
@@ -17,8 +17,8 @@
             <a sec:authorize="isAnonymous()" th:href="@{/studentForm}">Create a student profile</a>
             <!--/* Pages that need a student profile, so only students see them (FR-009-15) */-->
             <a sec:authorize="hasRole('STUDENT')" th:href="@{/profile}">My student profile</a>
-            <!--/* Every club this student belongs to, with their role and upcoming events (FR-011-01) */-->
-            <a sec:authorize="hasRole('STUDENT')" th:href="@{/my-clubs}">My Clubs</a>
+            <!--/* The clubs this student belongs to, with Manage for the ones they're an officer of */-->
+            <a sec:authorize="hasRole('STUDENT')" th:href="@{/clubs/joined}">My clubs</a>
             <!--/* The clubs this student registered and their status (FR-002-07) */-->
             <a sec:authorize="hasRole('STUDENT')" th:href="@{/clubs/mine}">My Club Requests</a>
             <!--/* Feedback form (FR-008.2) */-->
@@ -37,6 +37,9 @@
             <a sec:authorize="isAnonymous()" th:href="@{/login}">Sign in</a>
             <!--/* Signed in: the first name ("Administrator" for the admin) and a sign-out button */-->
             <th:block sec:authorize="isAuthenticated()">
+                <!--/* First letter of the name in a circle, like the account menu in the Figma design */-->
+                <span class="avatar" aria-hidden="true"
+                      th:text="${#strings.substring(#authentication.principal.firstName, 0, 1)}">B</span>
                 <span>Signed in as <strong sec:authentication="principal.firstName">Butch</strong></span>
                 <!--/* Sign-out must be a POST, th:action adds the CSRF token, then SecurityConfig sends the browser home (FR-010-08) */-->
                 <form th:action="@{/logout}" method="post">

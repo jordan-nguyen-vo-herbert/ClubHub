@@ -3,6 +3,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Manage members - ClubHub</title>
     <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -12,66 +13,91 @@
          Model: ${club} (Club), ${members} (Member list), ${requests} (pending MembershipRequests),
          ${isAdmin} and ${roleOptions} for the administrator's role picker (FR-009.2)
          After an action, ClubController sends one of ${success}, ${error} or ${addError} (with ${studentNumber}) */-->
+    <!--/* Laid out as "11 · Manage members" in the Figma design: requests and members on the left, adding on the right */-->
     <section>
-        <h1>Manage members</h1>
-        <p class="hint">
-            <span th:text="${club.clubName}">Chess Club</span>
-            &middot; <a th:href="@{/clubs/{id}(id=${club.clubID})}">Back to the club page</a>
-        </p>
+        <p class="breadcrumb"><a th:href="@{/clubs/{id}(id=${club.clubID})}" th:text="${club.clubName}">Chess Club</a> &rsaquo; Manage</p>
+        <div class="page-header">
+            <div>
+                <h1>Manage members</h1>
+                <p class="hint">
+                    <span th:text="${club.clubName}">Chess Club</span>
+                    &middot; <a th:href="@{/clubs/{id}(id=${club.clubID})}">Back to the club page</a>
+                </p>
+            </div>
+        </div>
+
+        <nav th:replace="~{fragments/clubTabs :: tabs(${club.clubID}, 'members', true)}"></nav>
 
         <!--/* Result of the last add, remove, accept or reject */-->
         <div class="success" role="status" th:if="${success}" th:text="${success}">Member successfully added!</div>
         <p class="alert" role="alert" th:if="${error}" th:text="${error}">This request has already been processed.</p>
 
-        <h2>Add a member</h2>
-        <div class="card">
-            <form th:action="@{/clubs/{id}/members(id=${club.clubID})}" method="post">
+        <div class="layout-aside">
+            <div class="stack">
+                <!--/* Officers see pending requests on this page (FR-004-04) */-->
+                <div th:replace="~{fragments/members :: pendingRequests(${club}, ${requests})}"></div>
                 <div>
-                    <label for="studentNumber">WSU ID</label>
-                    <!--/* ${studentNumber} is what the officer typed, only sent back after an error */-->
-                    <input type="text" id="studentNumber" name="studentNumber" th:value="${studentNumber}"
-                           placeholder="e.g. 011111111" />
-                    <!--/* Blank WSU ID, no student with that WSU ID, or already a member (FR-004-02) */-->
-                    <p class="error" th:if="${addError}" th:text="${addError}">Please enter a WSU ID.</p>
+                <h2 class="list-title">Members (<span th:text="${#lists.size(members)}">0</span>)</h2>
+                <p class="empty-state" th:if="${#lists.isEmpty(members)}">No members yet.</p>
+                <ul class="request-list" th:unless="${#lists.isEmpty(members)}">
+                    <li class="request" th:each="member : ${members}">
+                        <div class="request-main">
+                            <span class="avatar" aria-hidden="true"
+                                  th:text="${#strings.substring(member.student.firstName, 0, 1)} + ${#strings.substring(member.student.lastName, 0, 1)}">FL</span>
+                            <div>
+                            <a class="request-name" th:href="@{/students/{id}(id=${member.student.id})}"
+                               th:text="${member.student.firstName} + ' ' + ${member.student.lastName}">First Last</a>
+                            <span class="request-area">
+                                WSU ID <span th:text="${member.student.studentNumber}">011111111</span>
+                                <th:block th:unless="${isAdmin}">&middot; <span th:text="${member.role.role}">President</span></th:block>
+                            </span>
+                            </div>
+                        </div>
+                        <!--/* Only the administrator can change a member's role (FR-009-11), AdminController checks the President rule */-->
+                        <form th:if="${isAdmin}" class="role-form"
+                              th:action="@{/admin/clubs/{clubID}/members/{memberID}/role(clubID=${club.clubID}, memberID=${member.memberID})}"
+                              method="post">
+                            <select name="role" th:id="'role-' + ${member.memberID}" aria-label="Role">
+                                <option th:each="r : ${roleOptions}" th:value="${r}" th:text="${r.role}"
+                                        th:selected="${r == member.role}">President</option>
+                            </select>
+                            <button type="submit" class="small secondary">Save role</button>
+                        </form>
+                        <!--/* No Remove button on the officer's own row, so they can't lock themselves out of this page */-->
+                        <form th:unless="${member.student.id == #authentication.principal.studentId}"
+                              th:action="@{/clubs/{clubID}/manage/remove/{memberID}(clubID=${club.clubID}, memberID=${member.memberID})}"
+                              method="post">
+                            <button type="submit" class="small danger">Remove</button>
+                        </form>
+                        <span class="request-area" th:if="${member.student.id == #authentication.principal.studentId}">You</span>
+                    </li>
+                </ul>
                 </div>
-                <button type="submit">Add Member</button>
-            </form>
+            </div>
+            <div class="stack">
+                <div class="card">
+                    <h2>Add a member</h2>
+                    <p class="hint">Add a student who already has a ClubHub profile.</p>
+                    <form th:action="@{/clubs/{id}/members(id=${club.clubID})}" method="post">
+                        <div>
+                            <label for="studentNumber">WSU ID</label>
+                            <!--/* ${studentNumber} is what the officer typed, only sent back after an error */-->
+                            <input type="text" id="studentNumber" name="studentNumber" th:value="${studentNumber}"
+                                   placeholder="e.g. 011111111" />
+                            <!--/* Blank WSU ID, no student with that WSU ID, or already a member (FR-004-02) */-->
+                            <p class="error" th:if="${addError}" th:text="${addError}">Please enter a WSU ID.</p>
+                        </div>
+                        <button type="submit" class="full-width">Add Member</button>
+                    </form>
+                </div>
+
+                <!--/* Explains the role rules the server enforces, so a refused change isn't a surprise */-->
+                <aside class="side-panel">
+                    <h2>About roles</h2>
+                    <p>Officers (President, Vice President, Treasurer and Secretary) can manage members and events. Each club has exactly one President.</p>
+                </aside>
+            </div>
         </div>
-
-        <h2>Members (<span th:text="${#lists.size(members)}">0</span>)</h2>
-        <p class="empty-state" th:if="${#lists.isEmpty(members)}">No members yet.</p>
-        <ul class="request-list" th:unless="${#lists.isEmpty(members)}">
-            <li class="request" th:each="member : ${members}">
-                <div>
-                    <a class="request-name" th:href="@{/students/{id}(id=${member.student.id})}"
-                       th:text="${member.student.firstName} + ' ' + ${member.student.lastName}">First Last</a>
-                    <span class="request-area">
-                        WSU ID <span th:text="${member.student.studentNumber}">011111111</span>
-                        <th:block th:unless="${isAdmin}">&middot; <span th:text="${member.role.role}">President</span></th:block>
-                    </span>
-                </div>
-                <!--/* Only the administrator can change a member's role (FR-009-11), AdminController checks the President rule */-->
-                <form th:if="${isAdmin}" class="role-form"
-                      th:action="@{/admin/clubs/{clubID}/members/{memberID}/role(clubID=${club.clubID}, memberID=${member.memberID})}"
-                      method="post">
-                    <select name="role" th:id="'role-' + ${member.memberID}" aria-label="Role">
-                        <option th:each="r : ${roleOptions}" th:value="${r}" th:text="${r.role}"
-                                th:selected="${r == member.role}">President</option>
-                    </select>
-                    <button type="submit" class="small secondary">Save role</button>
-                </form>
-                <!--/* No Remove button on the officer's own row, so they can't lock themselves out of this page */-->
-                <form th:unless="${member.student.id == #authentication.principal.studentId}"
-                      th:action="@{/clubs/{clubID}/manage/remove/{memberID}(clubID=${club.clubID}, memberID=${member.memberID})}"
-                      method="post">
-                    <button type="submit" class="small secondary">Remove</button>
-                </form>
-                <span class="request-area" th:if="${member.student.id == #authentication.principal.studentId}">You</span>
-            </li>
-        </ul>
-
-        <!--/* Officers see pending requests on this page (FR-004-04) */-->
-        <div th:replace="~{fragments/members :: pendingRequests(${club}, ${requests})}"></div>
     </section>
 </body>
 </html>

@@ -3,18 +3,23 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Review Clubs - ClubHub</title>
     <link rel="stylesheet" href="/styles.css" />
 </head>
-<body class="wide">
+<body>
     <header th:replace="~{fragments/nav :: header}"></header>
     <!--/* Admin review page (FR-009.2), from the Figma design. The back end is AdminController (FR-009.1).
          Model: ${clubs} (ClubReviewResponse list), ${selectedStatus} (null for all), ${statusOptions}
          After an action: one of ${success} or ${error}; a refused rejection also sends ${rejectClubID} and ${reason}
          URLs, button names and messages are fixed in specs/features/roles-and-approval/design.md */-->
     <section>
-        <h1>Review Clubs</h1>
-        <p class="hint">Approve or reject new club registrations. Pending requests are listed first, oldest first.</p>
+        <div class="page-header">
+            <div>
+                <h1>Review Clubs</h1>
+                <p class="hint">Approve or reject new club registrations. Pending requests are listed first, oldest first.</p>
+            </div>
+        </div>
 
         <div class="success" role="status" th:if="${success}" th:text="${success}">Approved Chess Club.</div>
         <!--/* A rejection error is shown next to that club's reason box instead, so it isn't shown twice */-->
@@ -31,30 +36,45 @@
 
         <article class="review-card" th:each="club : ${clubs}" th:id="'club-' + ${club.clubID}">
             <div class="review-top">
-                <h2><a class="request-name" th:href="@{/clubs/{id}(id=${club.clubID})}" th:text="${club.clubName}">Chess Club</a></h2>
+                <div class="review-title">
+                    <span class="monogram" aria-hidden="true"
+                          th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</span>
+                    <div>
+                        <h2><a class="request-name" th:href="@{/clubs/{id}(id=${club.clubID})}" th:text="${club.clubName}">Chess Club</a></h2>
+                        <p class="meta">
+                            <span th:text="${club.areaOfInterest.area}">Recreation</span>
+                            <th:block th:if="${club.submittedAt}">
+                                &middot; Submitted <span th:text="${#temporals.format(club.submittedAt, 'MMM d, yyyy')}">Nov 28, 2026</span>
+                            </th:block>
+                            &middot; <span th:text="${club.memberCount == 1} ? '1 member' : ${club.memberCount} + ' members'">1 member</span>
+                        </p>
+                    </div>
+                </div>
                 <span class="status-badge" th:classappend="${'status-' + #strings.toLowerCase(club.status.name())}"
                       th:text="${club.status.status}">Pending</span>
             </div>
-            <p class="meta">
-                <span th:text="${club.areaOfInterest.area}">Recreation</span>
-                <th:block th:if="${club.submittedAt}">
-                    &middot; Submitted <span th:text="${#temporals.format(club.submittedAt, 'MMM d, yyyy')}">Nov 28, 2026</span>
-                </th:block>
-                &middot; <span th:text="${club.memberCount == 1} ? '1 member' : ${club.memberCount} + ' members'">1 member</span>
-            </p>
             <p th:text="${club.description}">A weekly club for students who want to play chess.</p>
+            <!--/* Each label and value pair is wrapped so they line up as four columns */-->
             <dl class="details">
-                <dt>Founder</dt>
-                <dd>
-                    <span th:text="${club.founderName} ?: 'Unknown'">Daniel Diyali</span>
-                    <th:block th:if="${club.founderEmail}">&middot; <a th:href="'mailto:' + ${club.founderEmail}" th:text="${club.founderEmail}">daniel.diyali@wsu.edu</a></th:block>
-                </dd>
-                <dt>Faculty advisor</dt>
-                <dd th:text="${club.facultyAdvisor} ?: 'Not provided'">Dr. Moitra</dd>
-                <dt>Meetings</dt>
-                <dd th:text="${club.meetingInfo} ?: 'Not provided'">Tuesdays 6 PM</dd>
-                <dt>Contact</dt>
-                <dd th:text="${club.contactEmail} ?: 'Not provided'">chess@wsu.edu</dd>
+                <div>
+                    <dt>Founder</dt>
+                    <dd>
+                        <span th:text="${club.founderName} ?: 'Unknown'">Daniel Diyali</span>
+                        <th:block th:if="${club.founderEmail}"><br /><a th:href="'mailto:' + ${club.founderEmail}" th:text="${club.founderEmail}">daniel.diyali@wsu.edu</a></th:block>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Faculty advisor</dt>
+                    <dd th:text="${club.facultyAdvisor} ?: 'Not provided'">Dr. Moitra</dd>
+                </div>
+                <div>
+                    <dt>Meetings</dt>
+                    <dd th:text="${club.meetingInfo} ?: 'Not provided'">Tuesdays 6 PM</dd>
+                </div>
+                <div>
+                    <dt>Contact</dt>
+                    <dd th:text="${club.contactEmail} ?: 'Not provided'">chess@wsu.edu</dd>
+                </div>
             </dl>
             <!--/* Shown once a club is reviewed (FR-009-05) */-->
             <p class="reason" th:if="${club.rejectionReason}">Reason: <span th:text="${club.rejectionReason}">Duplicate club.</span></p>
@@ -63,7 +83,7 @@
             <div class="review-actions">
                 <!--/* Only a pending club can be approved or rejected (FR-009-06) */-->
                 <form th:if="${club.status.name() == 'PENDING'}" th:action="@{/admin/clubs/{id}/approve(id=${club.clubID})}" method="post">
-                    <button type="submit" class="small">Approve</button>
+                    <button type="submit">Approve</button>
                 </form>
                 <form th:if="${club.status.name() == 'PENDING'}" class="reject-form"
                       th:action="@{/admin/clubs/{id}/reject(id=${club.clubID})}" method="post">
@@ -71,13 +91,13 @@
                     <input type="text" name="reason" maxlength="500" placeholder="Reason for rejecting"
                            th:id="'reason-' + ${club.clubID}" aria-label="Reason for rejecting"
                            th:value="${rejectClubID == club.clubID} ? ${reason} : ''" />
-                    <button type="submit" class="small secondary">Reject</button>
+                    <button type="submit" class="secondary">Reject</button>
                     <p class="error" th:if="${rejectClubID == club.clubID}" th:text="${error}">Enter a reason for rejecting this club.</p>
                 </form>
                 <!--/* Deleting removes the club with its members, events and join requests (FR-009-10) */-->
                 <form class="delete-form" th:action="@{/admin/clubs/{id}/delete(id=${club.clubID})}" method="post"
                       onsubmit="return confirm('Delete this club and all of its members, events and requests?');">
-                    <button type="submit" class="small secondary">Delete</button>
+                    <button type="submit" class="danger">Delete</button>
                 </form>
             </div>
         </article>

@@ -3,21 +3,44 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title th:text="${student.firstName} + ' ' + ${student.lastName} + ' - ClubHub'">Student Profile - ClubHub</title>
     <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
     <header th:replace="~{fragments/nav :: header}"></header>
+    <!--/* Student profile, "07 · Student profile" in the Figma design */-->
     <section>
-        <h1 th:text="${student.firstName} + ' ' + ${student.lastName}">First Last</h1>
-        <!--/* Pronouns are optional, only shown if set */-->
-        <p th:if="${student.pronouns != null}" th:text="${student.pronouns.pronouns}">they/them</p>
-        <ul>
-            <li>WSU ID: <span th:text="${student.studentNumber}">012345678</span></li>
-            <li>Email: <span th:text="${student.email}">student@example.edu</span></li>
-            <li>Major: <span th:text="${student.major} ?: 'Undeclared'">Major</span></li>
-            <li th:if="${student.gender != null}">Gender: <span th:text="${student.gender.gender}">Gender</span></li>
-        </ul>
+        <div class="card profile-header">
+            <span class="avatar large" aria-hidden="true"
+                  th:text="${#strings.substring(student.firstName, 0, 1)} + ${#strings.substring(student.lastName, 0, 1)}">FL</span>
+            <div>
+                <h1 th:text="${student.firstName} + ' ' + ${student.lastName}">First Last</h1>
+                <!--/* Pronouns are optional, only shown if set */-->
+                <p th:if="${student.pronouns != null}" th:text="${student.pronouns.pronouns}">they/them</p>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Details</h2>
+            <dl class="data-list">
+                <div>
+                    <dt>WSU ID</dt>
+                    <dd th:text="${student.studentNumber}">012345678</dd>
+                </div>
+                <div>
+                    <dt>Email</dt>
+                    <dd th:text="${student.email}">student@example.edu</dd>
+                </div>
+                <div>
+                    <dt>Major</dt>
+                    <dd th:text="${student.major} ?: 'Undeclared'">Major</dd>
+                </div>
+                <div th:if="${student.gender != null}">
+                    <dt>Gender</dt>
+                    <dd th:text="${student.gender.gender}">Gender</dd>
+                </div>
+            </dl>
+        </div>
     </section>
 </body>
 </html>

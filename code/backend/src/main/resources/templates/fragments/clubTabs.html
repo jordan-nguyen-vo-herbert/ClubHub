@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+    <!--/* Tabs between a club's pages, as in the Figma design. Members and Analytics are officers only, the same
+         rule the server applies to those pages. Insert with
+         <nav th:replace="~{fragments/clubTabs :: tabs(${club.clubID}, 'events', ${canManage})}"></nav> */-->
+    <nav th:fragment="tabs(clubID, active, canManage)" class="filter-tabs club-tabs" aria-label="Club pages">
+        <a th:href="@{/clubs/{id}(id=${clubID})}" th:classappend="${active == 'overview'} ? 'selected'">Overview</a>
+        <a th:href="@{/clubs/{id}/calendar(id=${clubID})}" th:classappend="${active == 'events'} ? 'selected'">Events</a>
+        <a th:if="${canManage}" th:href="@{/clubs/{id}/members(id=${clubID})}"
+           th:classappend="${active == 'members'} ? 'selected'">Members</a>
+        <a th:if="${canManage}" th:href="@{/clubs/{id}/dashboard(id=${clubID})}"
+           th:classappend="${active == 'analytics'} ? 'selected'">Analytics</a>
+    </nav>
+</body>
+</html>

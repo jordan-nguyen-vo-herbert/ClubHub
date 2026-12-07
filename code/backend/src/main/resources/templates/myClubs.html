@@ -30,7 +30,7 @@
             <li class="request request-detail" th:each="club : ${clubs}">
                 <div class="request-row">
                     <span class="monogram" aria-hidden="true"
-                          th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</span>
+                          th:with="pic=${@pictures.clubUrl(club.clubID)}" th:classappend="${pic != null} ? 'has-picture'"><img th:if="${pic != null}" th:src="${pic}" alt="" /><th:block th:if="${pic == null}" th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</th:block></span>
                     <div class="request-text">
                         <a class="request-name" th:href="@{/clubs/{id}(id=${club.clubID})}" th:text="${club.clubName}">Club Name</a>
                         <span class="request-area" th:text="${club.areaOfInterest.area}">Area</span>

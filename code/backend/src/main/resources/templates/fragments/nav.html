@@ -39,7 +39,7 @@
             <th:block sec:authorize="isAuthenticated()">
                 <!--/* First letter of the name in a circle, like the account menu in the Figma design */-->
                 <span class="avatar" aria-hidden="true"
-                      th:text="${#strings.substring(#authentication.principal.firstName, 0, 1)}">B</span>
+                      th:with="pic=${@pictures.studentUrl(#authentication.principal.studentId)}" th:classappend="${pic != null} ? 'has-picture'"><img th:if="${pic != null}" th:src="${pic}" alt="" /><th:block th:if="${pic == null}" th:text="${#strings.substring(#authentication.principal.firstName, 0, 1)}">B</th:block></span>
                 <span>Signed in as <strong sec:authentication="principal.firstName">Butch</strong></span>
                 <!--/* Sign-out must be a POST, th:action adds the CSRF token, then SecurityConfig sends the browser home (FR-010-08) */-->
                 <form th:action="@{/logout}" method="post">

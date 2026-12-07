@@ -24,11 +24,15 @@
         <div class="success" role="status" th:if="${success}" th:text="${success}">Your membership request has been submitted!</div>
         <p class="alert" role="alert" th:if="${error}" th:text="${error}">You already have a pending request for this club.</p>
 
+        <!--/* Result of uploading or removing the club's picture (PictureController) */-->
+        <div class="success" role="status" th:if="${pictureSuccess}" th:text="${pictureSuccess}">Club picture updated.</div>
+        <p class="alert" role="alert" th:if="${pictureError}" th:text="${pictureError}">Pictures must be PNG, JPG, GIF or WebP.</p>
+
         <div class="club-hero">
             <div class="club-hero-banner"></div>
             <div class="club-hero-body">
                 <span class="monogram" aria-hidden="true"
-                      th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</span>
+                      th:with="pic=${@pictures.clubUrl(club.clubID)}" th:classappend="${pic != null} ? 'has-picture'"><img th:if="${pic != null}" th:src="${pic}" alt="" /><th:block th:if="${pic == null}" th:text="${#strings.toUpperCase(#strings.substring(club.clubName, 0, 1))}">C</th:block></span>
                 <div class="club-hero-title">
                     <h1 th:text="${club.clubName}">Club Name</h1>
                     <ul class="club-meta">
@@ -72,6 +76,20 @@
                 </div>
             </div>
             <div class="stack">
+                <!--/* Officers and the administrator: the club's picture, shown instead of its first letter */-->
+                <div class="card" th:if="${isOfficer}">
+                    <h2>Club picture</h2>
+                    <p class="hint">PNG, JPG, GIF or WebP, up to 2 MB. A square logo works best.</p>
+                    <form class="picture-form" th:action="@{/clubs/{id}/picture(id=${club.clubID})}" method="post"
+                          enctype="multipart/form-data">
+                        <input type="file" name="file" accept="image/png,image/jpeg,image/gif,image/webp" aria-label="Club picture" required />
+                        <button type="submit">Upload</button>
+                    </form>
+                    <form th:if="${@pictures.clubUrl(club.clubID) != null}"
+                          th:action="@{/clubs/{id}/picture/remove(id=${club.clubID})}" method="post">
+                        <button type="submit" class="small secondary">Remove picture</button>
+                    </form>
+                </div>
                 <!--/* Registration details from FR-002.6. Meeting info and the advisor are optional */-->
                 <div class="card">
                     <h2>Details</h2>
@@ -93,7 +111,7 @@
                     <ul class="member-list" th:unless="${#lists.isEmpty(club.members)}">
                         <li th:each="member : ${club.members}">
                             <span class="avatar" aria-hidden="true"
-                                  th:text="${#strings.substring(member.firstName, 0, 1)} + ${#strings.substring(member.lastName, 0, 1)}">FL</span>
+                                  th:with="pic=${@pictures.studentUrl(member.studentID)}" th:classappend="${pic != null} ? 'has-picture'"><img th:if="${pic != null}" th:src="${pic}" alt="" /><th:block th:if="${pic == null}" th:text="${#strings.substring(member.firstName, 0, 1)} + ${#strings.substring(member.lastName, 0, 1)}">FL</th:block></span>
                             <span>
                                 <a th:href="@{/students/{id}(id=${member.studentID})}" th:text="${member.firstName} + ' ' + ${member.lastName}">First Last</a>
                                 <span class="role" th:text="${member.role.role}">Regular Member</span>

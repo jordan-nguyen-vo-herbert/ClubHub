@@ -13,13 +13,30 @@
     <section>
         <div class="card profile-header">
             <span class="avatar large" aria-hidden="true"
-                  th:text="${#strings.substring(student.firstName, 0, 1)} + ${#strings.substring(student.lastName, 0, 1)}">FL</span>
+                  th:with="pic=${@pictures.studentUrl(student.id)}" th:classappend="${pic != null} ? 'has-picture'"><img th:if="${pic != null}" th:src="${pic}" alt="" /><th:block th:if="${pic == null}" th:text="${#strings.substring(student.firstName, 0, 1)} + ${#strings.substring(student.lastName, 0, 1)}">FL</th:block></span>
             <div>
                 <h1 th:text="${student.firstName} + ' ' + ${student.lastName}">First Last</h1>
                 <!--/* Pronouns are optional, only shown if set */-->
                 <p th:if="${student.pronouns != null}" th:text="${student.pronouns.pronouns}">they/them</p>
             </div>
         </div>
+        <!--/* Result of uploading or removing a picture (PictureController) */-->
+        <div class="success" role="status" th:if="${pictureSuccess}" th:text="${pictureSuccess}">Profile picture updated.</div>
+        <p class="alert" role="alert" th:if="${pictureError}" th:text="${pictureError}">Pictures must be PNG, JPG, GIF or WebP.</p>
+
+        <!--/* Only on your own profile: upload a photo to show instead of your initials */-->
+        <div class="card" th:if="${#authentication.principal.studentId == student.id}">
+            <h2>Profile picture</h2>
+            <p class="hint">PNG, JPG, GIF or WebP, up to 2 MB. It shows instead of your initials across ClubHub.</p>
+            <form class="picture-form" th:action="@{/profile/picture}" method="post" enctype="multipart/form-data">
+                <input type="file" name="file" accept="image/png,image/jpeg,image/gif,image/webp" aria-label="Profile picture" required />
+                <button type="submit">Upload</button>
+            </form>
+            <form th:if="${@pictures.studentUrl(student.id) != null}" th:action="@{/profile/picture/remove}" method="post">
+                <button type="submit" class="small secondary">Remove picture</button>
+            </form>
+        </div>
+
         <div class="card">
             <h2>Details</h2>
             <dl class="data-list">
